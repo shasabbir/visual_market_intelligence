@@ -1,0 +1,7 @@
+{
+  "stage": "pilot",
+  "data_source": "upload",
+  "data_path": "/kaggle/input/YOUR_PRIVATE_DATA/bars.parquet",
+  "metadata_path": "/kaggle/input/YOUR_PRIVATE_DATA/metadata.json",
+  "output_dir": "/kaggle/working/vmi_outputs"
+}

@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+.pytest_cache/
+outputs/
+data/
+tmp/
+Good_paper_instructions/
+paper/
+research/
+paper/build/
+*.aux
+*.log
+*.out
+*.blg
+*.bbl
+*.synctex.gz
+A_Multi-Modal_Approach_Using_a_Hybrid_Vision_Transformer_and_Temporal_Fusion_Transformer_Model_for_Stock_Price_Movement_Classification.pdf

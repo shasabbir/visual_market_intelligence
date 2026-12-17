@@ -16,9 +16,28 @@ from .data import (FEATURES, WindowDataset, validate_bars, load_uploaded, alpaca
                    prepare_partition, fit_scaler, synthetic_bars, file_hash)
 from .training import train_model, predict, environment, write_json, benchmark
 from .evaluation import metrics, calibrate, trading, select_policy, paired_bootstrap, holm, risk_coverage
+from .artifacts import atomic_destination,dataset_identity,frame_digest
 
 NUMERIC=["numeric_transformer","numeric_wide","lstm","xgboost"]
 CONVENTIONAL=["concat","concat_two_view","cross_attention","ensemble","ieee_adaptation"]
+
+def alpaca_year_plan(cfg):
+    """Explicit data boundary for remote acquisition; the final year stays unopened in development."""
+    if cfg.stage=="final":
+        overlap=set(cfg.symbols)&set(cfg.transfer_symbols)
+        if overlap: raise ValueError(f"Primary and transfer universes must be disjoint: {sorted(overlap)}")
+        return {**{symbol:list(range(2018,2026)) for symbol in cfg.symbols},
+                **{symbol:[2025] for symbol in cfg.transfer_symbols}}
+    return {symbol:list(range(2018,2025)) for symbol in cfg.symbols}
+
+def base_data_hash(bars,meta,symbols):
+    """Hash the frozen 2018--2024 primary history, independent of final-year extension."""
+    local_year=bars.timestamp.dt.tz_convert("America/New_York").dt.year
+    columns=["symbol","timestamp","open","high","low","close","volume"]
+    base=bars[bars.symbol.isin(symbols)&(local_year<=2024)][columns].sort_values(["symbol","timestamp"]).reset_index(drop=True)
+    if base.empty: raise ValueError("Cannot freeze an empty 2018--2024 primary history")
+    source={key:meta.get(key) for key in ["provider","feed","timeframe","adjustment","timestamp_convention","asof"]}
+    return digest(dict(source=source,rows=len(base),bars=frame_digest(base)))
 
 def source_hash():
     return digest({p.name:file_hash(p) for p in sorted(Path(__file__).parent.glob("*.py"))})
@@ -28,11 +47,13 @@ def dataset(groups,manifest,scaler,cfg,name,styles=None):
     if name=="vmi_single_view" or name in ["chart_cnn","chart_vit","concat","cross_attention","ieee_adaptation"]:
         chosen=chosen[:1]
     return WindowDataset(groups,manifest,scaler,chosen,
-        shuffled=name=="vmi_shuffled",images=name not in NUMERIC,hog=name=="ieee_adaptation")
+        shuffled=name=="vmi_shuffled",images=name not in NUMERIC,hog=name=="ieee_adaptation",cache_samples=cfg.render_cache_samples)
 
 def flat_features(ds):
     # Identical numerical information, including explicit morphology.
-    return np.stack([ds.scaler.transform(ds.raw(i)[0]).reshape(-1) for i in range(len(ds))])
+    values=np.empty((len(ds),64*len(FEATURES)),dtype=np.float32)
+    for index in range(len(ds)): values[index]=ds.scaler.transform(ds.raw(index)[0]).reshape(-1)
+    return values
 
 def probabilities(frame,logits,temperature=1):
     result=frame.copy(); prob=softmax(logits/temperature,axis=1)
@@ -43,13 +64,18 @@ def obtain_data(cfg,credentials=None,license_note=""):
     if cfg.data_source=="upload": frame,meta=load_uploaded(cfg.data_path,cfg.metadata_path)
     elif cfg.data_source=="alpaca":
         if not credentials: raise ValueError("Provide Kaggle Secrets, never plaintext credentials")
-        frame,meta=alpaca_download(cfg.symbols+cfg.transfer_symbols,Path(cfg.output_dir)/"data_cache",*credentials,license_note)
+        frame,meta=alpaca_download(alpaca_year_plan(cfg),Path(cfg.output_dir)/"data_cache",*credentials,license_note)
     else: raise ValueError("Use upload or alpaca")
     if meta.get("synthetic"): raise ValueError("Synthetic data prohibited for research runs")
-    raw_count=len(frame); bars,grid=validate_bars(frame,meta,"2018-01-01","2025-12-31")
+    required_symbols=cfg.symbols if cfg.stage!="final" else cfg.symbols+cfg.transfer_symbols
+    frame=frame[frame.symbol.astype(str).str.upper().isin(required_symbols)].copy()
+    # Development/pilot exclude final-year values before scientific validation or feature construction.
+    end_year=2025 if cfg.stage=="final" else 2024
+    timestamps=pd.to_datetime(frame.timestamp,utc=True)
+    frame=frame[(timestamps>=pd.Timestamp("2018-01-01",tz="UTC"))&(timestamps<pd.Timestamp(f"{end_year+1}-01-01",tz="UTC"))]
+    raw_count=len(frame); bars,grid=validate_bars(frame,meta,"2018-01-01",f"{end_year}-12-31")
     years=bars.timestamp.dt.tz_convert("America/New_York").dt.year
     coverage=bars.assign(year=years).groupby(["symbol","year"]).size().unstack(fill_value=0)
-    required_symbols=cfg.symbols if cfg.stage!="final" else cfg.symbols+cfg.transfer_symbols
     required_years=list(range(2018,2025)) if cfg.stage!="final" else list(range(2018,2026))
     for symbol in required_symbols:
         symbol_years=required_years if symbol in cfg.symbols else [2025]
@@ -58,7 +84,16 @@ def obtain_data(cfg,credentials=None,license_note=""):
     folder=Path(cfg.output_dir); folder.mkdir(parents=True,exist_ok=True)
     coverage.to_csv(folder/"coverage.csv")
     write_json(folder/"provenance.json",meta)
-    expected=len(grid)*len(required_symbols)
+    expected=sum(len(grid) if symbol in cfg.symbols else int(grid.session.str.startswith("2025").sum()) for symbol in required_symbols)
+    observed=bars[bars.symbol.isin(required_symbols)].groupby(["symbol","session"]).size().rename("observed")
+    sessions=grid.groupby("session").size().rename("expected")
+    quality=[]
+    for symbol in required_symbols:
+        expected_sessions=sessions if symbol in cfg.symbols else sessions[sessions.index.str.startswith("2025")]
+        actual=observed.loc[symbol] if symbol in observed.index.get_level_values(0) else pd.Series(dtype=int)
+        table=expected_sessions.to_frame(); table["observed"]=actual.reindex(table.index,fill_value=0)
+        table["missing"]=table.expected-table.observed; table["symbol"]=symbol; quality.append(table.reset_index())
+    pd.concat(quality,ignore_index=True).to_csv(folder/"coverage_by_session.csv",index=False)
     write_json(folder/"data_quality.json",dict(raw_rows=raw_count,regular_session_rows=len(bars),
         off_session_rows_excluded=raw_count-len(bars),expected_calendar_slots=expected,
         note="Missing expected slots split sample dependencies; fixed surviving instrument universe limits generalization"))
@@ -79,17 +114,32 @@ def parts(bars,cfg,selection_year=2024,test_year=None):
 def fit_xgb(train,validation,cfg,seed,folder,identity):
     from xgboost import XGBClassifier
     folder=Path(folder); folder.mkdir(parents=True,exist_ok=True)
+    binding=dict(identity=identity,scientific_config=cfg.scientific_dict(),seed=seed,
+        train=dataset_identity(train),validation=dataset_identity(validation))
+    binding_path=folder/"binding.json"
+    if binding_path.exists() and json.loads(binding_path.read_text())!=binding:
+        raise ValueError("XGBoost configuration/data mismatch; use a new output directory")
+    write_json(binding_path,binding)
+    if (folder/"model.json").exists() and (folder/"spec.json").exists():
+        spec=json.loads((folder/"spec.json").read_text())
+        model=XGBClassifier(); model.load_model(folder/"model.json")
+        return model,float(spec["validation_score"])
     train_x,val_x=flat_features(train),flat_features(validation)
     candidates=[]
     for depth in [3,6]:
         for rate in [.03,.1]:
             model=XGBClassifier(n_estimators=300,max_depth=depth,learning_rate=rate,subsample=.8,
                 colsample_bytree=.8,objective="multi:softprob",num_class=3,eval_metric="mlogloss",random_state=seed,n_jobs=4)
-            model.fit(train_x,train.manifest.y)
+            trial_path=folder/f"depth{depth}_lr{rate}.json"
+            if trial_path.exists(): model.load_model(trial_path)
+            else:
+                model.fit(train_x,train.manifest.y)
+                with atomic_destination(trial_path) as temporary: model.save_model(temporary)
             score=metrics(validation.manifest.y,model.predict_proba(val_x))["macro_f1"]
             candidates.append((score,depth,rate,model))
-    best=max(candidates,key=lambda x:x[0]); best[3].save_model(folder/"model.json")
-    write_json(folder/"spec.json",dict(identity=identity,max_depth=best[1],learning_rate=best[2],n_estimators=300,seed=seed))
+    best=max(candidates,key=lambda x:x[0])
+    with atomic_destination(folder/"model.json") as temporary: best[3].save_model(temporary)
+    write_json(folder/"spec.json",dict(identity=identity,max_depth=best[1],learning_rate=best[2],n_estimators=300,seed=seed,validation_score=float(best[0])))
     return best[3],float(best[0])
 
 def evaluation_frame(model,name,ds,cfg,temperature=1):
@@ -102,14 +152,17 @@ def evaluation_frame(model,name,ds,cfg,temperature=1):
 
 def run_selection(partitions,cfg,folder,identity):
     folder=Path(folder); folder.mkdir(parents=True,exist_ok=True)
+    identity=dict(origin=identity,scientific_config=cfg.scientific_dict(),
+        splits={name:frame_digest(value[1]) for name,value in partitions.items()})
     scaler_path=folder/"scaler.pkl"
     if scaler_path.exists():
         if json.loads((folder/"identity.json").read_text())!=identity: raise ValueError("Cached scaler identity mismatch")
         with open(scaler_path,"rb") as stream: scaler=pickle.load(stream)
     else:
-        scaler=fit_scaler(WindowDataset(*partitions["train"],images=False))
-        with open(scaler_path,"wb") as stream: pickle.dump(scaler,stream)
         write_json(folder/"identity.json",identity)
+        scaler=fit_scaler(WindowDataset(*partitions["train"],images=False))
+        with atomic_destination(scaler_path) as temporary:
+            with open(temporary,"wb") as stream: pickle.dump(scaler,stream)
     counts={}
     for label,(_,manifest) in partitions.items():
         manifest.to_csv(folder/f"{label}_manifest.csv",index=False)
@@ -257,7 +310,7 @@ def smoke(cfg):
     write_json(folder/"smoke.json",result)
     return result,ds
 
-def run(cfg,credentials=None,license_note=""):
+def _run(cfg,credentials=None,license_note=""):
     if cfg.lookback!=64 or cfg.horizon!=5: raise ValueError("Changing locked lookback/horizon requires a protocol revision")
     if cfg.effective_batch_size%cfg.batch_size: raise ValueError("Microbatch must divide effective batch size")
     if cfg.stage=="smoke": return smoke(cfg)[0]
@@ -273,20 +326,19 @@ def run(cfg,credentials=None,license_note=""):
         frozen=json.loads(frozen_path.read_text())
         if digest(frozen["payload"])!=frozen["sha256"]: raise ValueError("Frozen protocol has been edited")
         if frozen["payload"]["source_hash"]!=source_hash(): raise ValueError("Source changed after protocol freeze; rerun development")
+        experiment_root=frozen_path.parent.parent
+        missing_folds=[year for year in frozen["payload"].get("historical_folds_required",[2022,2023,2024])
+                       if not (experiment_root/"historical"/str(year)/"choices.json").is_file()]
+        if missing_folds:
+            raise ValueError(f"Final stage requires restored completed historical folds: {missing_folds}")
     access_cfg=replace(cfg,symbols=["SPY","QQQ"]) if cfg.stage=="pilot" else cfg
     bars,meta=obtain_data(access_cfg,credentials,license_note)
-    identity=dict(source_hash=source_hash(),data_hash=digest(meta),protocol="vmi-0.1",synthetic=False)
+    identity=dict(source_hash=source_hash(),data_hash=base_data_hash(bars,meta,access_cfg.symbols),protocol="vmi-0.2",synthetic=False)
     write_json(root/"environment.json",environment()); write_json(root/"requested_config.json",cfg.dict())
     if cfg.stage=="pilot":
         pilot=replace(cfg,symbols=["SPY","QQQ"],max_samples=cfg.max_samples or 256,epochs=min(cfg.epochs,2))
-        ps=parts(bars,pilot); train0=WindowDataset(*ps["train"],images=False); scaler=fit_scaler(train0)
-        train=dataset(*ps["train"],scaler,pilot,"vmi"); val=dataset(*ps["validation"],scaler,pilot,"vmi")
-        start=time.perf_counter(); model=train_model("vmi",train,val,pilot,17,root/"pilot",identity)
-        result=dict(status="pilot only; not a publication result",elapsed_seconds=time.perf_counter()-start,
-            training_samples=len(train),validation_samples=len(val),latency=benchmark(model,val),
-            gradient_diagnostics=json.loads((root/"pilot"/"history.json").read_text()),
-            next="Review runtime/memory and data audit before development")
-        write_json(root/"pilot"/"pilot.json",result); return result
+        from .pilot import run_pilot_matrix
+        return run_pilot_matrix(parts(bars,pilot),pilot,root/"pilot",identity,synthetic=False)
     if cfg.max_samples: raise ValueError("Full experiments must not cap samples")
     if cfg.stage=="development":
         ps=parts(bars,cfg); folder=root/"development"
@@ -309,6 +361,9 @@ def run(cfg,credentials=None,license_note=""):
     ps=parts(bars,final_cfg,test_year=2025)
     with open(frozen_path.parent/"scaler.pkl","rb") as stream: scaler=pickle.load(stream)
     transfer=prepare_partition(bars,final_cfg.transfer_symbols,"2025-01-01","2025-12-31",final_cfg)
+    (root/"final").mkdir(parents=True,exist_ok=True)
+    ps["test"][1].to_csv(root/"final"/"test_manifest.csv",index=False)
+    transfer[1].to_csv(root/"final"/"transfer_manifest.csv",index=False)
     choices=payload["choices"]; full_predictions={}; rows=[]
     targets=[name for name in choices if name!="ensemble"]+[f"vmi_{a}" for a in final_cfg.ablations]
     for seed in final_cfg.seeds:
@@ -323,7 +378,17 @@ def run(cfg,credentials=None,license_note=""):
                 spec=json.loads((frozen_path.parent/selected["path"]/"spec.json").read_text())
                 model=XGBClassifier(n_estimators=300,max_depth=spec["max_depth"],learning_rate=spec["learning_rate"],
                     subsample=.8,colsample_bytree=.8,objective="multi:softprob",num_class=3,random_state=seed,n_jobs=4)
-                model.fit(flat_features(train),train.manifest.y)
+                model_path=folder/"model.json"; model_path.parent.mkdir(parents=True,exist_ok=True)
+                binding=dict(freeze=frozen["sha256"],seed=seed,train=dataset_identity(train),validation=dataset_identity(val))
+                binding_path=folder/"binding.json"
+                if binding_path.exists() and json.loads(binding_path.read_text())!=binding:
+                    raise ValueError("Final XGBoost checkpoint/freeze mismatch")
+                write_json(binding_path,binding)
+                if model_path.exists(): model.load_model(model_path)
+                else:
+                    model.fit(flat_features(train),train.manifest.y)
+                    with atomic_destination(model_path) as temporary: model.save_model(temporary)
+                write_json(folder/"spec.json",spec|dict(seed=seed))
             else: model=train_model(name,train,val,trial,seed,folder,identity)
             cal=dataset(*ps["calibration"],scaler,trial,name)
             cal_frame,logits=evaluation_frame(model,name,cal,trial); temp=calibrate(logits,cal_frame.y.to_numpy())
@@ -335,7 +400,7 @@ def run(cfg,credentials=None,license_note=""):
                 frame,report=save_evaluation(frame,folder/split,trial,threshold,payload["volatility_threshold"],seed)
                 rows.append(dict(model=name,seed=seed,split=split,macro_f1=report["macro_f1"],mcc=report["mcc"],ece=report["ece"]))
                 full_predictions.setdefault((name,split),[]).append(frame)
-                if name=="vmi":
+                if name not in NUMERIC:
                     styled=dataset(*source,scaler,trial,name,styles=[2,3])
                     changed,_=evaluation_frame(model,name,styled,trial,temp)
                     save_evaluation(changed,folder/f"{split}_heldout_style",trial,threshold,payload["volatility_threshold"],seed)
@@ -344,13 +409,15 @@ def run(cfg,credentials=None,license_note=""):
         if "ensemble" in choices:
             # Independently calibrate the mean-probability ensemble, not mean component temperatures.
             ensemble_frames={}
-            for split in ["calibration","policy","test","transfer"]:
+            for split in ["calibration","policy","test","transfer","test_heldout_style","transfer_heldout_style"]:
                 pieces=[]
                 for name in ["numeric_transformer","chart_cnn"]:
                     s=choices[name]; trial=replace(final_cfg,learning_rate=s["learning_rate"],dropout=s["dropout"])
                     model=train_model(name,dataset(*ps["train"],scaler,trial,name),dataset(*ps["validation"],scaler,trial,name),trial,seed,root/"final"/name/f"seed{seed}",identity)
-                    source=transfer if split=="transfer" else ps[split]
-                    pieces.append(evaluation_frame(model,name,dataset(*source,scaler,trial,name),trial)[0]); del model
+                    base_split=split.removesuffix("_heldout_style")
+                    source=transfer if base_split=="transfer" else ps[base_split]
+                    styles=[2,3] if split.endswith("_heldout_style") else None
+                    pieces.append(evaluation_frame(model,name,dataset(*source,scaler,trial,name,styles=styles),trial)[0]); del model
                 ensemble_frames[split]=average_predictions(pieces)
             ef=ensemble_frames["calibration"]; temp=calibrate(np.log(ef[["p_down","p_flat","p_up"]].to_numpy().clip(1e-12,1)),ef.y.to_numpy())
             def ep(split):
@@ -360,6 +427,7 @@ def run(cfg,credentials=None,license_note=""):
                 frame,report=save_evaluation(ep(split),root/"final"/"ensemble"/f"seed{seed}"/split,final_cfg,threshold,payload["volatility_threshold"],seed)
                 full_predictions.setdefault(("ensemble",split),[]).append(frame)
                 rows.append(dict(model="ensemble",seed=seed,split=split,macro_f1=report["macro_f1"],mcc=report["mcc"],ece=report["ece"]))
+                save_evaluation(ep(f"{split}_heldout_style"),root/"final"/"ensemble"/f"seed{seed}"/f"{split}_heldout_style",final_cfg,threshold,payload["volatility_threshold"],seed)
         for split,source in [("test",ps["test"]),("transfer",transfer)]:
             frame=source[1].copy(); baseline=np.zeros((len(frame),3)); baseline[:,payload["majority_class"]]=1
             for k,label in enumerate(["down","flat","up"]): frame[f"p_{label}"]=baseline[:,k]
@@ -384,8 +452,9 @@ def run_historical_fold(cfg,test_year,credentials=None,license_note=""):
     bars,meta=obtain_data(dev,credentials,license_note)
     ps=parts(bars,dev,selection_year=test_year-1,test_year=test_year)
     folder=Path(cfg.output_dir)/"historical"/str(test_year)
-    identity=dict(source_hash=source_hash(),data_hash=digest(meta),test_year=test_year)
+    identity=dict(source_hash=source_hash(),data_hash=base_data_hash(bars,meta,dev.symbols),protocol="vmi-0.2",test_year=test_year)
     scaler,choices,_=run_selection(ps,dev,folder,identity)
+    identity=json.loads((folder/"identity.json").read_text())
     # Fold endpoints are independent held-out years; do not mix with the locked 2025 comparison.
     raw_test={}
     for name,selected in choices.items():
@@ -406,3 +475,13 @@ def run_historical_fold(cfg,test_year,credentials=None,license_note=""):
         ef=probabilities(ef,np.log(ef[["p_down","p_flat","p_up"]].to_numpy().clip(1e-12,1)),choices["ensemble"]["temperature"])
         save_evaluation(ef,folder/"ensemble"/"test",dev,choices["ensemble"]["threshold"],float(ps["train"][1].volatility.quantile(.9)),17)
     return {"fold":test_year,"folder":str(folder)}
+
+
+def run(cfg,credentials=None,license_note=""):
+    """Record non-training failures too, without exposing credentials or changing the error."""
+    try: return _run(cfg,credentials,license_note)
+    except Exception as exc:
+        folder=Path(cfg.output_dir)/"failures"
+        write_json(folder/f"{cfg.stage}_{pd.Timestamp.now(tz='UTC').value}.json",dict(
+            stage=cfg.stage,type=type(exc).__name__,message=str(exc),traceback=traceback.format_exc()))
+        raise

@@ -13,10 +13,10 @@ from .config import digest
 from .models import make_model, objective
 from .data import FEATURES
 from .evaluation import metrics
+from .artifacts import write_json,atomic_destination,dataset_identity
 
-def write_json(path,value):
-    Path(path).parent.mkdir(parents=True,exist_ok=True)
-    Path(path).write_text(json.dumps(value,indent=2,default=str,allow_nan=False),encoding="utf-8")
+def save_checkpoint(path,value):
+    with atomic_destination(path) as temporary: torch.save(value,temporary)
 
 def environment():
     result=dict(python=platform.python_version(),os=platform.platform(),cpu=platform.processor(),
@@ -59,12 +59,13 @@ def predict(model,dataset,cfg,device=None):
         for k,name in enumerate(["grounding_mae","render_disagreement","gate_mean","ohlc_violation_rate"]): frame[name]=diag[:,k]
     return frame,logits
 
-def train_model(name,train,validation,cfg,seed,folder,identity):
+def train_model(name,train,validation,cfg,seed,folder,identity,max_epochs_this_call=None):
     folder=Path(folder); folder.mkdir(parents=True,exist_ok=True)
     ablation=name.removeprefix("vmi_") if name.startswith("vmi_") else "full"
     spec=dict(model=name,seed=seed,learning_rate=cfg.learning_rate,dropout=cfg.dropout,d_model=cfg.d_model,
         epochs=cfg.epochs,patience=cfg.patience,weight_decay=cfg.weight_decay,batch_size=cfg.batch_size,
-        effective_batch_size=cfg.effective_batch_size,features=FEATURES,identity=identity)
+        effective_batch_size=cfg.effective_batch_size,features=FEATURES,identity=identity,
+        scientific_config=cfg.scientific_dict(),train=dataset_identity(train),validation=dataset_identity(validation))
     spec_hash=digest(spec)
     if (folder/"spec.json").exists() and digest(json.loads((folder/"spec.json").read_text()))!=spec_hash:
         raise ValueError("Checkpoint configuration/data/source mismatch; existing spec preserved")
@@ -79,7 +80,9 @@ def train_model(name,train,validation,cfg,seed,folder,identity):
     last=folder/"last.pt"; best_path=folder/"best.pt"
     if last.exists():
         # Only load artifacts produced by this project; never load untrusted pickle checkpoints.
-        state=torch.load(last,map_location=device,weights_only=False)
+        # Optimizer tensors move to their parameter devices on load. RNG state, including
+        # CUDA generator state, must remain on CPU when handed back to PyTorch.
+        state=torch.load(last,map_location="cpu",weights_only=False)
         if state["spec_hash"]!=spec_hash: raise ValueError("Checkpoint configuration/data/source mismatch")
         model.load_state_dict(state["model"]); optimizer.load_state_dict(state["optimizer"])
         scheduler.load_state_dict(state["scheduler"]); amp.load_state_dict(state["amp"])
@@ -90,16 +93,21 @@ def train_model(name,train,validation,cfg,seed,folder,identity):
     started=time.perf_counter()
     previous_runtime=json.loads((folder/"runtime.json").read_text()) if (folder/"runtime.json").exists() else {}
     if device.type=="cuda": torch.cuda.reset_peak_memory_stats()
+    completed_this_call=0
     try:
         for epoch in range(start_epoch,cfg.epochs):
             if stale>=cfg.patience: break
             epoch_started=time.perf_counter()
-            model.train(); losses=[]; gradient_norms=[]; overflows=0; processed=0; optimizer.zero_grad(set_to_none=True)
+            model.train(); losses=[]; gradient_norms=[]; overflows=0; processed=0; term_sums={}; gate_samples=[]; error_samples=[]; optimizer.zero_grad(set_to_none=True)
             group_samples=min(cfg.effective_batch_size,len(train)); accumulated=0
             for batch in loader:
                 batch=device_batch(batch,device); count=len(batch["y"])
                 with torch.autocast(device_type=device.type,dtype=torch.float16,enabled=device.type=="cuda"):
-                    output=model(batch); loss,_=objective(output,batch,ablation)
+                    output=model(batch); loss,terms=objective(output,batch,ablation)
+                for key,value in terms.items(): term_sums[key]=term_sums.get(key,0)+float(value)*count
+                if "gate" in output:
+                    gate_samples.extend(output["gate"].detach().mean(1).float().cpu().tolist())
+                    error_samples.extend(output["error"].detach().mean(1).float().cpu().tolist())
                 if not torch.isfinite(loss): raise FloatingPointError("Nonfinite training objective")
                 amp.scale(loss*count/group_samples).backward(); accumulated+=count; processed+=count
                 losses.append(float(loss.detach()))
@@ -119,19 +127,26 @@ def train_model(name,train,validation,cfg,seed,folder,identity):
             history.append(dict(epoch=epoch+1,loss=float(np.mean(losses)),validation_macro_f1=score,
                 gradient_norm_median=float(np.median(gradient_norms)),gradient_norm_max=float(max(gradient_norms)),
                 finite_gradient_updates=len(gradient_norms),amp_overflow_updates=overflows,
-                processed_training_samples=processed,epoch_seconds_including_validation=time.perf_counter()-epoch_started))
+                processed_training_samples=processed,epoch_seconds_including_validation=time.perf_counter()-epoch_started,
+                loss_terms={key:value/processed for key,value in term_sums.items()},
+                gate_quantiles=np.quantile(gate_samples,[0,.25,.5,.75,1]).tolist() if gate_samples else None,
+                mean_grounding_mae=float(np.mean(error_samples)) if error_samples else None))
             if score>best:
                 best=score; stale=0
-                torch.save(dict(model=model.state_dict(),spec_hash=spec_hash),best_path)
+                save_checkpoint(best_path,dict(model=model.state_dict(),spec_hash=spec_hash))
             else: stale+=1
-            torch.save(dict(model=model.state_dict(),optimizer=optimizer.state_dict(),scheduler=scheduler.state_dict(),amp=amp.state_dict(),
+            save_checkpoint(last,dict(model=model.state_dict(),optimizer=optimizer.state_dict(),scheduler=scheduler.state_dict(),amp=amp.state_dict(),
                 spec_hash=spec_hash,best=best,epoch=epoch,stale=stale,history=history,torch_rng=torch.get_rng_state(),
-                numpy_rng=np.random.get_state(),python_rng=random.getstate(),cuda_rng=torch.cuda.get_rng_state_all() if device.type=="cuda" else None),last)
+                numpy_rng=np.random.get_state(),python_rng=random.getstate(),cuda_rng=torch.cuda.get_rng_state_all() if device.type=="cuda" else None))
             write_json(folder/"history.json",history)
             print(f"{name} seed={seed} epoch={epoch+1} val_macro_F1={score:.4f}",flush=True)
+            completed_this_call+=1
+            if max_epochs_this_call is not None and completed_this_call>=max_epochs_this_call: break
     except Exception as exc:
         write_json(folder/"failure.json",dict(type=type(exc).__name__,message=str(exc))); raise
-    model.load_state_dict(torch.load(best_path,map_location=device,weights_only=True)["model"])
+    selected=torch.load(best_path,map_location=device,weights_only=True)
+    if selected["spec_hash"]!=spec_hash: raise ValueError("Best checkpoint configuration mismatch")
+    model.load_state_dict(selected["model"])
     write_json(folder/"runtime.json",dict(elapsed_seconds=previous_runtime.get("elapsed_seconds",0)+time.perf_counter()-started,
         parameters=sum(p.numel() for p in model.parameters()),invocations=previous_runtime.get("invocations",0)+1,
         peak_gpu_bytes=max(previous_runtime.get("peak_gpu_bytes") or 0,torch.cuda.max_memory_allocated()) if device.type=="cuda" else None,

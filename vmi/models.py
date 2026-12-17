@@ -46,18 +46,54 @@ class PatchVisionEncoder(nn.Module):
     def forward(self,x):
         return self.encoder(self.patch(x).flatten(2).transpose(1,2)+self.position)
 
+class GatedResidualNetwork(nn.Module):
+    """Compact TFT-style gated residual unit used only by the paper adaptation."""
+    def __init__(self,d,dropout=.1):
+        super().__init__()
+        self.value=nn.Sequential(nn.Linear(d,d),nn.ELU(),nn.Dropout(dropout),nn.Linear(d,d))
+        self.gate=nn.Linear(d,d)
+        self.norm=nn.LayerNorm(d)
+    def forward(self,x):
+        return self.norm(x+torch.sigmoid(self.gate(x))*self.value(x))
+
+class TFTInspiredTemporalEncoder(nn.Module):
+    """Auditable TFT-inspired variable selection, recurrence, attention, and gating.
+
+    This is a documented adaptation for the intraday protocol, not a claim of exact
+    reproduction of Friday et al.'s unavailable training implementation.
+    """
+    def __init__(self,features,d=128,dropout=.1):
+        super().__init__()
+        self.feature_embedding=nn.Parameter(torch.empty(features,d))
+        self.feature_bias=nn.Parameter(torch.zeros(features,d))
+        nn.init.normal_(self.feature_embedding,std=.02)
+        self.selection=nn.Sequential(nn.LayerNorm(features),nn.Linear(features,features))
+        self.lstm=nn.LSTM(d,d,batch_first=True)
+        self.attention=nn.MultiheadAttention(d,4,dropout,batch_first=True)
+        self.grn=GatedResidualNetwork(d,dropout)
+    def forward(self,x):
+        weights=torch.softmax(self.selection(x),dim=-1)
+        embedded=x.unsqueeze(-1)*self.feature_embedding[None,None,:,:]+self.feature_bias[None,None,:,:]
+        selected=(weights.unsqueeze(-1)*embedded).sum(-2)
+        recurrent,_=self.lstm(selected)
+        attended,_=self.attention(recurrent,recurrent,recurrent,need_weights=False)
+        return self.grn(recurrent+attended)
+
 class Baseline(nn.Module):
     def __init__(self,name,features,d=128,dropout=.1,hog_dim=0):
         super().__init__(); self.name=name
         self.numeric_only=name in ["numeric_transformer","numeric_wide","lstm"]
         self.chart_only=name in ["chart_cnn","chart_vit"]
         dim=matched_numeric_width(features,d) if name=="numeric_wide" else d
-        self.temporal=None if self.chart_only else TemporalEncoder(features,dim,dropout,name=="lstm")
+        self.temporal=None if self.chart_only else (TFTInspiredTemporalEncoder(features,d,dropout)
+            if name=="ieee_adaptation" else TemporalEncoder(features,dim,dropout,name=="lstm"))
         self.visual=None if self.numeric_only else (PatchVisionEncoder(d,dropout) if name in ["chart_vit","ieee_adaptation"] else VisualEncoder(d,dropout,name!="chart_cnn"))
         if name=="cross_attention": self.cross=nn.MultiheadAttention(d,4,dropout,batch_first=True)
         input_dim=dim if self.numeric_only else d if self.chart_only else 2*d
         if name=="ieee_adaptation":
-            self.hog=nn.Sequential(nn.Linear(hog_dim,d),nn.GELU()); input_dim=3*d
+            self.hog=nn.Sequential(nn.LayerNorm(hog_dim),nn.Linear(hog_dim,d),nn.GELU())
+            self.paper_fusion=nn.Sequential(nn.Linear(3*d,d),GatedResidualNetwork(d,dropout))
+            input_dim=d
         self.head=nn.Sequential(nn.LayerNorm(input_dim),nn.Linear(input_dim,d),nn.GELU(),nn.Dropout(dropout),nn.Linear(d,3))
     def forward(self,batch):
         n=self.temporal(batch["numeric"]) if self.temporal else None
@@ -70,7 +106,8 @@ class Baseline(nn.Module):
             elif self.name=="cross_attention":
                 aligned,_=self.cross(n,v,v,need_weights=False)
                 representation=torch.cat([n.mean(1),aligned.mean(1)],-1)
-            elif self.name=="ieee_adaptation": representation=torch.cat([n.mean(1),v.mean(1),self.hog(batch["hog"])],-1)
+            elif self.name=="ieee_adaptation":
+                representation=self.paper_fusion(torch.cat([n.mean(1),v.mean(1),self.hog(batch["hog"])],-1))
             else: representation=torch.cat([n.mean(1),v.mean(1)],-1)
         return {"logits":self.head(representation)}
 
@@ -97,9 +134,10 @@ class VMI(nn.Module):
         disagreement=(decoded[0]-decoded[1]).abs().sum(-1)/4
         # Gate must not encourage deliberately distorted reconstructions via its descriptor path.
         e,d=error.detach(),disagreement.detach()
-        if self.ablation in ["no_error_gate","no_reliability"]: e=torch.zeros_like(e)
-        if self.ablation in ["no_disagreement_gate","no_reliability"]: d=torch.zeros_like(d)
-        reliability=torch.exp(-(e+d)/.05).unsqueeze(-1)
+        if self.ablation in ["no_error_gate","no_reliability","no_grounding_mechanism"]: e=torch.zeros_like(e)
+        if self.ablation in ["no_disagreement_gate","no_reliability","no_grounding_mechanism"]: d=torch.zeros_like(d)
+        scale=.025 if self.ablation=="reliability_scale_0025" else .1 if self.ablation=="reliability_scale_0100" else .05
+        reliability=torch.exp(-(e+d)/scale).unsqueeze(-1)
         mask=None if self.ablation=="no_alignment" else self.alignment_mask
         aligned=[self.cross(n,tokens,tokens,attn_mask=mask,need_weights=False)[0] for tokens in v]
         c=torch.stack(aligned).mean(0)
@@ -122,7 +160,7 @@ def objective(output,batch,ablation="full"):
     consistency=(1-F.cosine_similarity(*output["visual_tokens"],dim=-1)).mean()
     grounding=sum(F.smooth_l1_loss(decoded,batch["target"],beta=.1) for decoded in output["decoded"])/2
     wc=0 if ablation in ["no_consistency","no_visual_objectives"] else .1
-    wg=0 if ablation in ["no_grounding_loss","no_visual_objectives"] else .1
+    wg=0 if ablation in ["no_grounding_loss","no_visual_objectives","no_grounding_mechanism"] else .1
     loss=fused+.2*numeric+.2*visual+wc*consistency+wg*grounding
     return loss,dict(classification=fused.detach(),numeric=numeric.detach(),visual=visual.detach(),
                      consistency=consistency.detach(),grounding=grounding.detach())

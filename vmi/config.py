@@ -7,7 +7,8 @@ STOCKS = ["AAPL", "MSFT", "AMZN", "JPM", "XOM", "JNJ", "PG", "KO", "CAT", "WMT"]
 MODEL_NAMES = ["numeric_transformer", "numeric_wide", "lstm", "chart_cnn", "chart_vit",
                "concat", "concat_two_view", "cross_attention", "ensemble", "ieee_adaptation", "vmi"]
 ABLATIONS = ["no_alignment", "no_grounding_loss", "no_error_gate", "no_disagreement_gate",
-             "no_consistency", "equal_gate", "no_regime", "single_view", "no_reliability", "no_visual_objectives", "shuffled"]
+             "no_consistency", "equal_gate", "no_regime", "single_view", "no_reliability", "no_visual_objectives", "no_grounding_mechanism", "shuffled"]
+ABLATIONS += ["reliability_scale_0025", "reliability_scale_0100"]
 
 @dataclass
 class Config:
@@ -41,8 +42,15 @@ class Config:
     bootstrap_block_days: int = 5
     costs_bps: list = field(default_factory=lambda: [1, 5, 10])
     render_styles: list = field(default_factory=lambda: [0, 1])
+    render_cache_samples: int = 64  # bounded uint8 image cache; does not change model inputs
     def dict(self):
         return asdict(self)
+
+    def scientific_dict(self):
+        # Relocation and loader/cache settings must not change checkpoint identity.
+        operational={"stage","data_source","data_path","metadata_path","event_path","output_dir",
+                     "freeze_path","num_workers","render_cache_samples"}
+        return {k:v for k,v in self.dict().items() if k not in operational}
 
 def digest(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, default=str).encode()).hexdigest()

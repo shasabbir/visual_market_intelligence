@@ -17,6 +17,7 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from vmi.evaluation import metrics
 from vmi.config import digest
+from vmi.reconciliation import reconcile_predictions
 
 def integrate(evidence):
     root=Path(evidence)
@@ -25,8 +26,18 @@ def integrate(evidence):
     frozen=json.loads((root/"development"/"frozen.json").read_text())
     if digest(frozen["payload"])!=frozen["sha256"]: raise ValueError("Freeze digest mismatch")
     summary=pd.read_csv(root/"final"/"summary.csv")
+    if summary.duplicated(["model","seed","split"]).any(): raise ValueError("Duplicate model/seed/split summary rows")
+    config=frozen["payload"]["config"]
+    expected=set(config["models"]+[f"vmi_{a}" for a in config["ablations"]]+["majority"])
+    combinations={(name,seed,split) for name in expected for seed in config["seeds"] for split in ["test","transfer"]}
+    if set(summary[["model","seed","split"]].itertuples(index=False,name=None))!=combinations:
+        raise ValueError("Final comparison matrix is incomplete or differs from the frozen protocol")
+    if not (root/"final"/"primary_comparisons.json").is_file(): raise ValueError("Missing dependence-aware primary comparisons")
+    for year in frozen["payload"].get("historical_folds_required",[]):
+        if not (root/"historical"/str(year)/"choices.json").is_file(): raise ValueError(f"Required historical fold {year} is missing")
     for row in summary.itertuples():
         predictions=pd.read_csv(root/"final"/row.model/f"seed{row.seed}"/row.split/"predictions.csv")
+        reconcile_predictions(predictions,pd.read_csv(root/"final"/f"{row.split}_manifest.csv"))
         if predictions.duplicated(["symbol","timestamp"]).any(): raise ValueError("Duplicate prediction keys")
         measured=metrics(predictions.y,predictions[["p_down","p_flat","p_up"]].to_numpy())
         for field in ["macro_f1","mcc","ece"]:

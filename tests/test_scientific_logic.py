@@ -3,7 +3,7 @@ import pandas as pd
 import pytest
 import torch
 from dataclasses import replace
-from vmi.config import Config, digest
+from vmi.config import Config, digest, ABLATIONS
 from vmi.data import (FEATURES, synthetic_bars, validate_bars, prepare_partition,
                       WindowDataset, render_chart, finite_ema, schedule_grid)
 from vmi.models import VMI, make_model, objective
@@ -144,7 +144,7 @@ def test_official_event_metadata_controls(tmp_path):
     events.to_csv(path,index=False)
     with pytest.raises(ValueError,match="official"): add_strata(frame,cfg,.15)
 
-@pytest.mark.parametrize("ablation",["no_alignment","no_grounding_loss","no_error_gate","no_disagreement_gate","no_consistency","equal_gate","no_regime","single_view","no_reliability","no_visual_objectives"])
+@pytest.mark.parametrize("ablation",ABLATIONS)
 def test_ablation_paths(ablation,fixture_data):
     _,_,_,groups,manifest,_=fixture_data
     batch=next(iter(torch.utils.data.DataLoader(WindowDataset(groups,manifest),batch_size=2)))
@@ -154,6 +154,26 @@ def test_ablation_paths(ablation,fixture_data):
         expected=.5*torch.exp(-(out["error"]+out["disagreement"])/.05)
         assert torch.allclose(out["gate"],expected)
     if ablation=="single_view": assert (out["disagreement"]==0).all()
+    if ablation.startswith("reliability_scale_"):
+        scale=.025 if ablation.endswith("0025") else .1
+        ceiling=torch.exp(-(out["error"]+out["disagreement"])/scale)
+        assert (out["gate"]<=ceiling+1e-7).all()
+
+def test_stage_scoped_alpaca_plan_and_stable_base_hash(fixture_data):
+    from vmi.runner import alpaca_year_plan,base_data_hash
+    _,meta,bars,*_=fixture_data
+    development=Config(stage="development",symbols=["SPY","QQQ"],transfer_symbols=["AAPL"])
+    assert alpaca_year_plan(development)=={"SPY":list(range(2018,2025)),"QQQ":list(range(2018,2025))}
+    final=replace(development,stage="final")
+    assert alpaca_year_plan(final)["SPY"]==list(range(2018,2026))
+    assert alpaca_year_plan(final)["AAPL"]==[2025]
+    with pytest.raises(ValueError,match="disjoint"):
+        alpaca_year_plan(replace(final,transfer_symbols=["SPY"]))
+    first=base_data_hash(bars,meta,["SPY","QQQ"])
+    extension=bars.iloc[:1].copy(); extension["timestamp"]=pd.Timestamp("2025-01-02T14:30:00Z")
+    assert base_data_hash(pd.concat([bars,extension],ignore_index=True),meta,["SPY","QQQ"])==first
+    changed=bars.copy(); changed.loc[0,"close"]+=1
+    assert base_data_hash(changed,meta,["SPY","QQQ"])!=first
 
 def test_metrics_costs_and_abstention():
     frame=pd.DataFrame(dict(symbol=["SPY"]*3,timestamp=["a","b","c"],session=["2025-01-02"]*3,
@@ -196,6 +216,15 @@ def test_final_requires_untampered_freeze(tmp_path):
         run(Config(stage="final",output_dir=str(tmp_path),freeze_path=str(tmp_path/"missing.json")))
     freeze=tmp_path/"frozen.json"; freeze.write_text(json.dumps({"payload":{"source_hash":"changed"},"sha256":"invalid"}))
     with pytest.raises(ValueError,match="edited"):
+        run(Config(stage="final",output_dir=str(tmp_path),freeze_path=str(freeze)))
+
+def test_final_requires_all_historical_folds_before_data_access(tmp_path):
+    import json
+    from vmi.runner import run,source_hash
+    payload={"source_hash":source_hash(),"historical_folds_required":[2022,2023,2024]}
+    freeze=tmp_path/"development"/"frozen.json"; freeze.parent.mkdir()
+    freeze.write_text(json.dumps({"payload":payload,"sha256":digest(payload)}))
+    with pytest.raises(ValueError,match="historical folds"):
         run(Config(stage="final",output_dir=str(tmp_path),freeze_path=str(freeze)))
 
 def test_selection_calibration_export_paths(tmp_path,fixture_data):

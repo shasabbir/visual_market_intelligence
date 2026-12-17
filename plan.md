@@ -1,39 +1,134 @@
-# VMI implementation and staged manuscript plan
+# VMI project handoff and study plan
 
-Updated: 2026-10-11. Status: implementation and pre-results draft; no real-market results or profitability established.
+Handoff checked on **17 December 2026**. Last recorded experiment milestone: **27 October 2026**, local CPU pilots. This is the entry point on a new computer. Open the copied project folder in Codex and start with this file. All paths are relative to the project root unless specified.
 
-## Objective and deliverables
+## 1. Start here on the new PC
 
-Develop **Visual Market Intelligence: Price-Grounded Fusion for Intraday Market Prediction**, with a portable Kaggle experiment notebook and an IEEE Access-format LaTeX draft. The user runs research experiments in Kaggle and returns the executed notebook/evidence; the manuscript is completed in evidence-backed steps.
+The project is **Visual Market Intelligence: Price-Grounded Fusion for Intraday Market Prediction**. All research stages will run in **`vmi_local.ipynb` on the new Windows PC** with the user-reported RTX 4090 (24 GB VRAM), 14th-generation Core i9 and 64 GB RAM. The CPU market pilot is complete. The next milestone is local CUDA smoke and a real-data GPU pilot, followed by full development, three historical folds, and the locked 2025 evaluation.
 
-Primary artifacts: root `vmi_kaggle.ipynb`, this `plan.md`, and `paper/main.tex`. Supporting package `vmi/` contains data, models, optimization, metrics, and staged orchestration; `tests/` covers scientific logic; `scripts/` builds portable artifacts and integrates checked evidence. Supplied PDFs and `Good_paper_instructions/` are unchanged.
+| Item | Status at this handoff | Where to check |
+| --- | --- | --- |
+| Working source | `vmi-0.2`; working tree contains changes and untracked code beyond the Git commit | `vmi/`, `scripts/`, `tests/`, `configs/`; preserve the live files byte for byte |
+| Local notebook | `vmi_local.ipynb`, revision `local-windows-r1`. Uses the adjacent versioned package, CUDA preflight, local data or `.env`, and persistent output directories | `scripts/build_local_notebook.py`, §9 |
+| Local validation | 76 tests passed in the last recorded suite; synthetic smoke and capped engineering matrix exercised. Previous evidence is version-specific | `research/validation.md`, `outputs/local_validation/`, `outputs/local_pilot_20261027_r6/engineering/` |
+| Authorized market pilot | CPU, SPY/QQQ 2018–2024, 26/26 jobs, 91,211 of 91,212 expected regular-session bars | `outputs/local_market_pilot_20261027_r1/pilot/pilot.json`; read `research/pilot_report_20261027.md` |
+| GPU pilot and full study | GPU pilot, development, folds and final are pending on the new workstation | `outputs/workstation_study_pilot/` and `outputs/workstation_study/` after execution |
+| IEEE Access draft | Editable pre-results source revised 27 October. Last PDFs are 11 October renders; current source build and visual review are pending | `paper/main.tex`, `paper/README.md`, `research/reference-audit/audit.md` |
+
+An incoming collaborator can use this prompt after copying the project:
+
+> Read `plan.md`, then inspect the referenced code and local evidence. Resume at the first outstanding milestone in `vmi_local.ipynb`. Keep the 2025 primary and transfer sets locked until development choices and historical checks are complete. Keep synthetic, pilot, and full-study evidence distinct. Update this handoff with actual run paths, checks, failures, and the next action. Revise the IEEE Access draft in steps once results have been reconciled.
+
+Use [Transfer the working project](#2-transfer-the-working-project) to move the files, [Run and resume locally](#9-run-and-resume-locally) for experiments, and [Evidence review and manuscript milestones](#10-evidence-review-and-manuscript-milestones) to integrate outputs. Sections 3–8 record the scientific decisions.
+
+## 2. Transfer the working project
+
+Use a new folder on a private drive or on the destination PC. A Git clone misses the current local edits and untracked files, as well as ignored research assets. `vmi_code_20261027.zip` is a code-only export. `vmi_project.zip` is an older curated package. Use the current working files as the source of truth.
+
+| Copy | Contents and reason |
+| --- | --- |
+| Root files | `plan.md`, `README.md`, `requirements.txt`, `pytest.ini`, `.gitignore`, `vmi_local.ipynb`, `vmi_kaggle.ipynb` (legacy notebook and its regression fixture), and the supplied IEEE Access base paper PDF |
+| `vmi/`, `scripts/`, `tests/`, `configs/` | Current package, notebook and figure generators, preflight/recovery/analysis tools, tests and example settings |
+| `paper/` | Entire editable IEEE Access project: entry point, sections, bibliography, class/style/fonts, figure SVGs and exports, generated table placeholder, template provenance, and old PDFs for historical reference |
+| `research/`, `Good_paper_instructions/` | Literature rationale, reference and claim ledgers, notices audit, PDF index, validation and pilot reports, supplied writing guidance and example |
+| `outputs/` | Prior smoke runs and all local pilot history, including the failed `r5` run, successful `r6` and market runs, configs, split manifests, logs, predictions, and checkpoints. The current tree is about 0.8 GiB, excluding the licensed raw cache |
+| Any newer runs | Preserve each full run tree, exact executed notebook, environment, and compact evidence ZIP. Store separate runs in distinct directories |
+
+Keep `.env`, `.env.*`, `kaggle.json`, and other credential files out of the project copy. Recreate secrets separately on the destination as needed. Rebuild `.venv`, Python caches, and scratch extractions. `.git` is optional if you want history and the original change tracking; preserve it privately after checking the history/configuration. Old ZIPs are optional historical snapshots. Project-level `tmp/` contains regenerable scratch output.
+
+The pilot cache is `outputs/local_market_pilot_20261027_r1/data_cache/` and contains licensed SPY/QQQ bars. The default copy below excludes directories named `data_cache`. Move the cache or any private uploaded dataset separately only where the provider terms permit it, or re-download through authorized SIP access. Check the sharing terms for derived predictions too: manifests and per-sample predictions can contain bar prices. Keep evidence and full output trees private unless their contents are cleared for sharing.
+
+### Windows copy command
+
+Run in PowerShell **from the original project root**, after saving your files and allowing any active writes to finish. Set the destination to a new folder outside the source, for example on your transfer drive. The destination path itself must not already exist. Copy this resulting folder to the other PC, preserving its structure.
+
+```powershell
+$vmiSource = (Get-Location).Path
+$vmiDestination = [IO.Path]::GetFullPath('E:\VMI-Thesis')  # replace with your own destination
+$vmiSourcePrefix = $vmiSource.TrimEnd([IO.Path]::DirectorySeparatorChar) + [IO.Path]::DirectorySeparatorChar
+if ($vmiDestination.StartsWith($vmiSourcePrefix, [StringComparison]::OrdinalIgnoreCase)) {
+    throw 'Place the destination outside the source tree.'
+}
+$vmiRoots = @(
+    'plan.md', 'README.md', 'requirements.txt', 'pytest.ini', '.gitignore',
+    'vmi_local.ipynb', 'vmi_kaggle.ipynb',
+    'A_Multi-Modal_Approach_Using_a_Hybrid_Vision_Transformer_and_Temporal_Fusion_Transformer_Model_for_Stock_Price_Movement_Classification.pdf'
+)
+$vmiFolders = @('vmi', 'scripts', 'tests', 'configs', 'paper', 'research', 'Good_paper_instructions', 'outputs')
+foreach ($vmiItem in ($vmiRoots + $vmiFolders)) {
+    if (-not (Test-Path -LiteralPath (Join-Path $vmiSource $vmiItem))) { throw "Missing project item: $vmiItem" }
+}
+if (Test-Path -LiteralPath $vmiDestination) { throw 'Choose a new destination folder.' }
+New-Item -ItemType Directory -Path $vmiDestination -ErrorAction Stop | Out-Null
+foreach ($vmiItem in $vmiRoots) {
+    Copy-Item -LiteralPath (Join-Path $vmiSource $vmiItem) -Destination $vmiDestination -ErrorAction Stop
+}
+foreach ($vmiFolder in $vmiFolders) {
+    robocopy (Join-Path $vmiSource $vmiFolder) (Join-Path $vmiDestination $vmiFolder) /E /R:2 /W:1 /XJ /XD '__pycache__' '.pytest_cache' '.ipynb_checkpoints' '.venv' '.git' 'data_cache' /XF '.env*' 'kaggle.json' '*.pyc'
+    if ($LASTEXITCODE -ge 8) { throw "Robocopy failed in $vmiFolder (exit $LASTEXITCODE)." }
+}
+```
+
+Compare hashes on both sides of the copy with `Get-FileHash -Algorithm SHA256 -LiteralPath 'vmi_local.ipynb','paper/main.tex'`. For a saved study, also compare its `development/frozen.json`, evidence ZIP and key checkpoints. For interrupted runs, check that each copied checkpoint has its adjacent spec and matching manifests.
+
+### Recreate the local environment
+
+Install 64-bit Python 3.12 and a current NVIDIA driver on the new Windows PC. Open PowerShell at the copied project root and create the environment:
+
+```powershell
+py -3.12 -m venv .venv
+nvidia-smi
+```
+
+Use the [official PyTorch installer selector](https://pytorch.org/get-started/locally/) to choose **Stable → Windows → Pip → Python → CUDA** for a driver-supported build. In the generated command, replace `pip` or `pip3` with `& .\.venv\Scripts\python.exe -m pip` so it installs into this environment. Install CUDA PyTorch before the other dependencies, then run:
+
+```powershell
+& .\.venv\Scripts\python.exe -m pip install -r requirements.txt jupyterlab
+& .\.venv\Scripts\python.exe -c 'import torch; assert torch.cuda.is_available(), (torch.__version__, torch.version.cuda); print(torch.cuda.get_device_name(0), torch.version.cuda)'
+& .\.venv\Scripts\python.exe -m ipykernel install --user --name vmi-gpu --display-name 'VMI GPU (Python 3.12)'
+& .\.venv\Scripts\jupyter-lab.exe
+```
+
+Open `vmi_local.ipynb` in JupyterLab and select **VMI GPU (Python 3.12)**. If the assertion fails, check the driver and the PyTorch build before training. If the terminal detects CUDA but the notebook does not, check which kernel/interpreter Jupyter selected. See [JupyterLab installation](https://jupyter.org/install) and [IPython kernel registration](https://ipython.readthedocs.io/en/stable/install/kernel_install.html).
+
+The package identity hashes source file **bytes**, including line endings. Preserve them when copying. The current Windows revision changes checkpoint loading so CUDA random generator states are restored from CPU tensors. Existing October pilot checkpoints retain their historical source identity. Use a fresh workstation run directory and preserve those old results as engineering evidence. The local notebook imports `vmi/` directly and must be moved with it. See `scripts/build_local_notebook.py` if the notebook workflow itself needs changes.
+
+The custom `research-paper-workflow` Codex skill is installed at `%USERPROFILE%\.codex\skills\research-paper-workflow\` on the original PC. If you want it on the new PC, install or copy its full directory (skill, guides, templates and scripts) into the destination Codex skills directory separately. The project code, notebook and this handoff run independently of that skill. The project's own writing guides travel in `Good_paper_instructions/`.
+
+## 3. Objective and deliverables
+
+Develop **Visual Market Intelligence: Price-Grounded Fusion for Intraday Market Prediction**, with a local Jupyter experiment notebook and an IEEE Access-format LaTeX draft. Preserve the executed notebook and its local evidence for incremental manuscript writing.
+
+Primary artifacts: root `vmi_local.ipynb`, this `plan.md`, and `paper/main.tex`. Supporting package `vmi/` contains data, models, optimization, metrics, and staged orchestration; `tests/` covers scientific logic; `scripts/` builds notebooks and integrates checked evidence.
 
 IEEE Access is the requested draft **format**, not a verified Q1 target selection or acceptance guarantee. Applied Soft Computing remains a possible venue, with fit/ranking/category/year still requiring confirmation. This is intraday research, not HFT/microstructure or live trading.
 
-## Novelty rationale and falsifiers
+## 4. Novelty rationale and falsifiers
 
 The supplied 2025 IEEE Access base paper already combines numerical history, ViT charts, HOG and temporal processing (DOI 10.1109/ACCESS.2025.3589063). Its Table 3 BSE ablation reports historical-only accuracy 95.45% versus 92.71% for the full model, under that particular setting. These are author-reported figures, not reproduced results or universal evidence against fusion. Label-reporting ambiguities in that paper are not treated as proven leakage.
 
-Fin-MNAS (10.1016/j.asoc.2025.113581) already searches chart/price/news fusion and suppresses redundancy. Chart-derived asset-pricing signals (10.1016/j.frl.2026.109585), chart prediction (10.1111/jofi.13268), and chart appearance sensitivity (10.1371/journal.pone.0253121) are established directions. Generic reconstruction/gating/consistency is not claimed new. Adjacent chart grounding such as ChartAnchor must be considered during competitor review, without falsely treating an unverified preprint as a Q1 base.
+Fin-MNAS (10.1016/j.asoc.2025.113581) searches fusion for chart, price and news inputs with redundancy control. TIC-FusionNet (10.1371/journal.pone.0333379) uses a context gate for candlestick/numerical fusion. DTMF-Net (10.1109/ACCESS.2026.3693953) uses diagnostic-conditioned gating for market/text inputs. SPPMFN (10.1109/ACCESS.2025.3593851) combines financial time series and visual encodings with self-supervised learning. Lin et al. (10.1002/for.70099) compare alternative chart representations. Additional sources, their claim scopes, and the search log are in `research/reference-ledger.csv` and `research/literature_search_20261027.md`. Inspect adjacent chart grounding, such as ChartAnchor, for mechanism overlap and verify the publication version separately. Keep the novelty claim provisional pending full-text review.
 
 The narrower proposed contribution is **joint conditioning of shared-source forecasting fusion on historical OHLC reconstruction fidelity and rendering disagreement**. Charts are deterministic encodings of numerical inputs, not independent new information.
 
 Reject or narrow the contribution if gains vanish against explicit numerical geometry, stronger numerical capacity, two-view conventional fusion, held-out styles, or untouched instruments. Accurate reconstruction without better forecasting does not support the central claim. Costs may erase economic gains even when predictive metrics improve; retain that outcome.
 
-## Data and locked protocol
+Q1 is the submission ambition. The case depends on a credible paired gain on the locked test, evidence that the diagnostics contribute over an ordinary gate, and a clear account of whether the gain persists across folds, unseen assets, and unseen styles. Study scope may narrow if an effect is confined to one instrument or rendering.
+
+## 5. Data and locked protocol
 
 - Primary ETFs: SPY, QQQ, IWM, DIA, XLK, XLF, XLE, XLV, XLI, XLP.
 - Transfer stocks: AAPL, MSFT, AMZN, JPM, XOM, JNJ, PG, KO, CAT, WMT. No fitting, selection, or threshold tuning on these stocks.
-- Source: uploaded SIP CSV/Parquet plus provenance, or optional historical Alpaca SIP download via Kaggle Secrets. No silent IEX/provider/frequency substitution, paid access, or credentials in files.
+- Source: local SIP CSV/Parquet plus provenance, or authorized historical Alpaca SIP download using a private `.env`. The Alpaca path pins the official data endpoint, 15-minute SIP aggregation, split adjustment, and `asof=2025-12-31`. It uses explicit pagination, bounded retries and per-symbol/year hashed caches. No silent IEX/provider/frequency substitution or new purchases.
 - Required columns: symbol, timezone-aware bar-start timestamp, open, high, low, close, volume. Metadata includes provider, feed, timeframe=15Min, raw/split adjustment, extraction time, license/permission note, and timestamp convention.
 - Validate annual/instrument presence, OHLC order, duplicate timestamps, regular-session grid, DST, and early closes. Off-grid intraday timestamps fail. Missing bars split contiguous dependency segments; no fabricated bars or shortened-time horizons.
 - Historical inputs may span sessions; target trades may not cross overnight. Fixed instruments are not a survivorship-free market-wide universe. Historical revised and adjusted data are not a point-in-time live-feed reconstruction.
 - Final-study training: 2018-2023. Model selection: January-April 2024. Calibration: May-August 2024. Policy selection: September-December 2024. Final in-domain/transfer evaluation: 2025.
 - Historical folds test 2022/2023/2024 separately: train 2018 through Y-2; use Y-1 selection/calibration/policy subdivisions; test Y. These are separate commands/notebook fold runs, not automatically completed by the main development stage.
 - Each sample uses 64 bars with finite-support indicators. EMA20/50 have 256-bar exponential support, explicitly distinct from an infinite recursive EMA. RSI14 uses rolling mean gains/losses; volatility uses 20 log changes. Recompute inside each partition. The first eligible issue bar has 319 observed bars of dependency support; exclude all incomplete windows/labels.
-- Available after completed bar t; enter O(t+2), exit C(t+5). Label log(C(t+5)/O(t+2)): up >0.001, down <-0.001, flat otherwise. All five future-index bars and their prices must exist in the same session.
+- Available after completed bar t; enter O(t+2), exit C(t+5). Label log(C(t+5)/O(t+2)): up >0.001, down <-0.001, flat otherwise. All five future-index bars and their prices must exist in the same session. Output class order: down `0`, flat `1`, up `2`.
 
-## Model and transforms
+## 6. Model and transforms
 
 Sixteen numerical channels: OHLCV, EMA20/50, RSI, clock sine/cosine, historical volatility, session-gap flag, body, upper/lower wick, range. Every chart value is also provided numerically.
 
@@ -49,13 +144,28 @@ Two charts per sample: RGB 192x256, 4 horizontal pixels/candle, price/EMA panel1
 - Loss: fused CE +0.2 numerical CE +0.2 mean visual CE +0.1 mean token cosine distance +0.1 mean Smooth-L1 OHLC loss (beta0.1). No unsupported confidence, causal interpretation, or theoretical guarantee.
 - Both renderings and decoder remain active at full-model inference. Single-view ablation renders/encodes only once; its internal duplicate has zero disagreement. Gate-specific regime removal leaves the fair numerical feature set unchanged.
 
-## Comparators, ablations, selection and statistics
+## 7. Comparators, ablations, selection and statistics
 
 Numerical: flattened-window XGBoost, two-layer LSTM, Transformer128, and a capacity-matched numerical Transformer (`numeric_wide`); explicit candle geometry included. The latter's width is chosen from multiples of four by parameter count only, within 2% of full VMI, never by validation or test performance. Report exact counts and widths. Derive training-majority predictions separately.
 
-Visual/fusion: panel-CNN, small patch ViT from scratch, one-view concatenation, two-view concatenation, unrestricted cross-attention, equal-probability numerical-Transformer/chart-CNN ensemble, ViT-HOG-temporal IEEE adaptation. The adaptation does not claim exact TFT/pretrained reproduction or compare directly against published daily-task scores.
+Visual/fusion: panel-CNN, small patch ViT from scratch, one-view concatenation, two-view concatenation, unrestricted cross-attention, equal-probability numerical-Transformer/chart-CNN ensemble, and a ViT-HOG-TFT-inspired IEEE adaptation with variable selection, LSTM recurrence, self-attention, and gated residual processing. The adaptation does not claim exact TFT/pretrained reproduction or compare directly against published daily-task scores.
 
-Ablations: no local alignment; no grounding loss; no error conditioning; no disagreement conditioning; no consistency loss; replace the learned sigmoid factor with 0.5 while retaining reliability; no gate regime inputs; single view; joint reliability conditioning removal; joint grounding/consistency loss removal; synchronous shuffled charts. Shuffling rotates images among instruments with identical availability time, preserving visual marginal and excluding future-image leakage; singleton groups remain unshuffled and must be counted.
+The 14 ablations and sensitivity controls are defined in `vmi/config.py` and applied as `vmi_<name>`:
+
+| Control | Change |
+| --- | --- |
+| `no_alignment` | Remove the ±1 local attention mask |
+| `no_grounding_loss` | Drop the decoder loss and retain the gate descriptors. This is an untrained-decoder negative control |
+| `no_error_gate`, `no_disagreement_gate` | Remove each descriptor separately from both gate conditioning paths |
+| `no_consistency` | Drop the cross-render token consistency loss |
+| `equal_gate` | Replace the learned sigmoid factor with 0.5 while retaining reliability |
+| `no_regime` | Zero the gate's volatility and gap inputs and retain the full numerical feature set |
+| `single_view` | Render and encode only the first view, duplicate its representation internally, and obtain zero disagreement |
+| `no_reliability` | Zero both descriptors, retaining the grounding objective and learned gate |
+| `no_visual_objectives` | Drop both grounding and consistency losses, with the untrained decoder still supplying gate diagnostics |
+| `no_grounding_mechanism` | Drop the grounding objective and remove both reconstruction-derived gate descriptors |
+| `shuffled` | Rotate charts across instruments with identical availability times. Record the shuffled fraction and singleton groups |
+| `reliability_scale_0025`, `reliability_scale_0100` | Fix the reliability scale at 0.025 or 0.10 for sensitivity around the 0.05 main setting |
 
 Four neural tuning trials: LR {1e-4,3e-4} x dropout {.1,.2}; seed17 during selection. XGBoost: depth{3,6} x rate{.03,.1}, 300 trees, subsample/colsample .8. Ablations inherit selected full-model settings. Strongest numerical and conventional-fusion controls are fixed using validation macro-F1.
 
@@ -67,7 +177,7 @@ Paired moving-day bootstrap: 2000 draws; joint day resampling across instruments
 
 Causal high-volatility strata use train-manifest90th percentile. Official event CSV needs session,event,source_url (Federal Reserve/BLS); missing events remain pending, with no date guessing or 2025 tuning.
 
-## Economic and efficiency evaluation
+## 8. Economic and efficiency evaluation
 
 Long/cash, fixed equal capital slots, unlevered, no overnight positions. Issue anchors2,6,10,... imply nonoverlapping hourly entries4,8,12,...; missing eligible instrument slots stay cash. Require calibrated up probability >=threshold and greater than down/flat. Threshold grid .50-.75 step.05; validation-policy net return chooses among candidates with >=20% coverage. If none qualifies, abstain rather than relax the rule on test.
 
@@ -75,20 +185,100 @@ Costs1/5/10 basis points **per side**, five primary scenario; not measured costs
 
 Record parameters, measured elapsed training time/peakGPU allocation, batch1 synchronized median/p95 latency with five warmups and30 measurements. Include transforms/rendering/transfer/full model; exclude source IO. Parameters are not physical energy or latency.
 
-## Notebook, evidence and manuscript workflow
+## 9. Run and resume locally
 
-`smoke` default: synthetic fixtures only, isolated and never research table inputs. `pilot`: SPY/QQQ, at most256 samples/partition and2epochs for timing/gradient/checkpoint verification. Review pilot before the expensive full matrix. `development`: full eligible data with selection/calibration/policy and hashed freeze. `final`: refuse missing/tampered/source/data-mismatched freezes; evaluate fixed methods/seeds/ablations on2025. `export`: compact evidence ZIP.
+Open `vmi_local.ipynb` in the copied project. With `PROJECT_ROOT = "."`, start JupyterLab at that folder. If the notebook kernel starts elsewhere, set `PROJECT_ROOT` to the project's absolute path. Run all cells from the top. The default `smoke` stage uses synthetic data and requires no credentials. On the 4090, verify both the CPU fixture and `smoke/cuda_check.json` pass. The CUDA check runs a VMI forward/backward update at the configured microbatch. Real stages require CUDA and report the device, PyTorch build, source hash, output path, and free disk space.
 
-Preserve full Kaggle outputs for continuation, including checkpoints and trusted scaler pickle. The compact return ZIP omits raw data and large checkpoints but contains manifests, predictions, decisions, settings, identities, runtime, failures, and metrics. Return the executed notebook plus this ZIP for writing. No claim is checked solely because a file exists.
+Start with `MICRO_BATCH = 32`, effective batch size 128, and zero DataLoader workers for the Windows notebook. Keep the project and output directories on an SSD if available. PyTorch models use CUDA with AMP training. XGBoost, chart rendering and HOG extraction still use CPU. A capped pilot will show whether training is compute- or input-bound. Measure memory and time before estimating the full study. If batch 32 runs out of memory, test 16 using a fresh `RUN_DIR` before freezing development. Preserve the chosen microbatch and software environment from development through final. During long jobs, keep the PC awake, the Jupyter server running, and one kernel writing to the selected `RUN_DIR`.
 
-Initial manuscript: real IEEE Access class/assets/fonts with provenance; substantive introduction/related work/gaps, one contribution list, implemented methods/equations, experimental design, preliminary closing sections, seven DOI-identified references, four editable vector figures. Unknown results/counts/hardware/authors/funding are marked pending; no sample identities/results are adopted. Expand to40-60 relevant mostly2023-26 references, full-method novelty review and notices checks before readiness. AI drafting/coding is acknowledged; final venue-compliant disclosure/citation requires author review.
+### Route A. Alpaca SIP download
 
-Returned evidence is independently reconciled against raw predictions, manifest keys, configurations, and uncertainty before updating result tables/plots. Then revise discussion, limitations, conclusion, and finally abstract in steps. Keep negative findings and code-description version alignment.
+Enable Internet for data retrieval. Recreate a private `.env` file in the project folder on the new PC in a local text editor. Use the actual key values there. The account previously worked for the SPY/QQQ pilot. Confirm that it still has access to the needed historical SIP coverage and that your use complies with the provider's terms.
 
-## Verification and current outstanding work
+```dotenv
+ALPACA_API_KEY="replace locally with your key"
+ALPACA_SECRET_KEY="replace locally with your secret"
+```
 
-Local scientific tests and notebook smoke are executed; exact final counts/build checks are recorded in `research/validation.md`. Tests cover labels/availability, DST/earlyclose, duplicates/OHLC, missing/offgrid bars, finite indicators/partitions, shared rendering, decoder isolation, gates/gradients, all baseline/ablation forward-backward paths, single-view render count, synchronous shuffling, costs/drawdown, calibration/selection/export, checkpoint mismatch, bootstrap pairing and freeze refusal.
+The direct download route requires no separate dataset transfer. Set:
 
-Real-data access/license review, Kaggle GPU pilot/training, historical/final/transfer/robustness/economic results, official event calendar, final reference coverage, broader notices review, author facts, and Q1/venue verification remain outstanding. Local synthetic evidence does not satisfy any of these research result requirements.
+```python
+STAGE = "pilot"
+DATA_SOURCE = "alpaca"
+DATA_PATH = ""
+METADATA_PATH = ""
+HISTORICAL_FOLD = None
+RUN_DIR = "outputs/workstation_study"
+ALPACA_ENV_FILE = ".env"
+ALPACA_LICENSE_NOTE = "REPLACE WITH YOUR ACTUAL PERMITTED USE AND RESTRICTIONS"
+```
 
-No live trading, purchases, publication, submission, author contact, or automatic user-account upload is included.
+The downloader uses its fixed market-data endpoint. Keep credentials out of notebooks, JSON, prompts, archives and logs. Cache files persist inside the stage's output directory. Pilot and study outputs have separate caches by default.
+
+### Route B. Use local bar files
+
+Set `DATA_SOURCE = "upload"`, `DATA_PATH` to the local CSV/Parquet file or a directory containing only the intended bar files, and `METADATA_PATH` to the actual provenance JSON. Paths can be relative to the project or absolute, for example `data/development/bars.parquet` or `E:/private-market-data/development/bars.parquet`. Metadata must include `provider`, `feed: sip`, `timeframe: 15Min`, `adjustment: raw` or `split`, `extracted_at`, `license`, and `timestamp_convention: bar_start_utc`. Use the actual extraction time, adjustment policy and license restrictions. Keep development data separate from 2025. For final, select a copy containing the same pre-2025 primary data plus the required 2025 additions under the same provider and policy.
+
+### Stage order and acceptance checks
+
+| Step | Settings | Evidence to inspect before proceeding |
+| --- | --- | --- |
+| 1. Smoke | `STAGE = "smoke"`, `HISTORICAL_FOLD = None` | Check `smoke/smoke.json`, `smoke/cuda_check.json`, and the same-history chart pair. |
+| 2. GPU pilot | `STAGE = "pilot"`, `HISTORICAL_FOLD = None` | SPY/QQQ 2018–2024, cap 256 eligible samples per partition and two epochs by default. `pilot/pilot.json` should report 26 jobs and zero failures. Review `pilot/*/runtime.json`, training histories, per-model predictions, coverage and GPU/AMP actually used. Check finite gradients, AMP skips, throughput, peak memory, checkpoint recovery and rendering. Save the first timing, restart the kernel and rerun the same pilot config to confirm compatible recovery, with weights unchanged. |
+| 3. Development | `STAGE = "development"`, `HISTORICAL_FOLD = None` | Full uncapped primary universe through 2024. Review data-quality and split manifests, four-trial model selection, calibration, and policy. Confirm `development/choices.json`, `development/frozen.json`, `development/identity.json`, `development/scaler.pkl`, selected specs and weights, and saved validation predictions. |
+| 4–6. Historical folds | Keep `STAGE = "development"` and the same `RUN_DIR`. Set `HISTORICAL_FOLD = 2022`, `2023`, then `2024` in separate runs | Confirm `historical/<year>/choices.json`, identity and `test_manifest.csv`. Check each model's `test/predictions.csv` and `test/metrics.json` against that manifest. `choices.json` is written before held-out evaluation. |
+| 7. Locked final | `STAGE = "final"`, `HISTORICAL_FOLD = None`, same `RUN_DIR` | The notebook checks the freeze and fold artifacts before final acquisition. Review the complete three-seed 2025 test/transfer matrix, held-out renderings, predictions, comparison intervals, and economics. |
+| Export only | `STAGE = "export"`, `HISTORICAL_FOLD = None` | Repackage the saved `RUN_DIR` as `vmi_evidence.zip`. Each completed stage also exports evidence. |
+
+Preserve the full `RUN_DIR` for continuation. It includes checkpoints, scalers, optimizer state, per-trial specs, manifests and any authorized cache. Smoke and pilot use sibling directories with `_smoke` and `_pilot` suffixes. Preserve a private backup of the executed notebook and the output tree after major stages. The compact evidence ZIP omits `.pt`, `.pkl` and `data_cache`. Resume from the full directory with compatible code and data. Load only trusted checkpoints/scalers from your own runs.
+
+The notebook reads the freeze at `RUN_DIR/development/frozen.json`. Keep it read-only as evidence. If the source or historical-data hash changed, restore the exact original files for the same experiment or start a new run and regenerate affected evidence before final. Keep the same feed and adjustment policy across stages. After a restart or interruption, rerun the same stage and settings with the existing `RUN_DIR`. Checkpoint recovery starts at the last committed epoch. Capture environment changes that may affect training.
+
+The default final `summary.csv` should contain 162 rows: 27 methods (12 named models including XGBoost and the ensemble, 14 VMI controls, and the majority baseline) × three seeds × two splits. Held-out renderings are stored separately. Fold evaluations in the current code run the selected main models at seed 17. The full ablation and repeated-seed matrix is specified for the final study.
+
+### Operational issues already encountered
+
+- Empty `DATA_PATH` in file mode means real bars were not selected. Configure `.env` for Route A or select the correct local files for Route B.
+- CUDA unavailable means the selected Jupyter kernel cannot use the GPU. Check `nvidia-smi`, the PyTorch build and the kernel before retrying. After switching kernels or settings, run from the top.
+- SIP access failures, coverage holes, out-of-window records or file/hash mismatches require checking the original access, input and run identifiers. Retain the failure artifacts. No IEX fallback, test-set tuning or manual edits to freeze/checkpoint bindings.
+- If storage/memory/time is insufficient, keep partial outputs and measure the bottleneck. Address operational changes and verify compatibility before resuming. If you must change the model matrix, effective optimization schedule, data, or training semantics, record why, review the comparison design, and use a fresh freeze before opening 2025.
+
+## 10. Evidence review and manuscript milestones
+
+**Before full development:** review the GPU pilot. Inspect full-universe coverage when the ten ETFs are acquired. Prepare the optional `EVENT_PATH` CSV with `session,event,source_url` and independently check dates against Federal Reserve and BLS sources before event reporting. `EVENT_PATH` may remain empty for pilot. Capture model counts, environment, elapsed times and data issues in `research/validation.md` or an evidence report referenced here. Keep the old outputs intact.
+
+**During development, before opening 2025:** test whether the reliability gate changes actual predictions. The same-checkpoint gate-off comparison discussed in the project review is a **planned diagnostic**, not an existing notebook routine. On January–April 2024 validation, compare the same trained checkpoint's fused head with the usual feature mix and with `g=0` (feed only `N` through that same head). Using the auxiliary `numeric_head` would change the classifier and confound this diagnostic. Compare probabilities, class flips, and paired score or loss differences by reliability/gate band, with bands and metrics specified on development data. Include the `no_reliability` learned gate and the strongest conventional two-view comparator to distinguish fidelity effects from capacity or two views. If the chart is effectively unused or contributes only in a narrow setting, record that and decide whether to revise the mechanism **before** locked testing. Record any change with a new source/config identity and rerun affected selection/folds. Preserve negative and inconclusive runs.
+
+**After each experiment batch:** record its exact notebook version, source/data/freeze identifiers, setting values, execution environment, splits, per-seed coverage and failures. Retain the raw evidence. Reconcile models, seeds, sample keys, probabilities, stored metrics, economics at every cost, and statistical comparisons against the predictions. Check historical folds, test and transfer separately. Report per-seed and relevant per-asset effects alongside aggregate paired intervals. Separate seed standard deviation from dependence-aware confidence intervals. Keep pilot results and literature's reported scores separate from full-study tables.
+
+**Final numerical integration:** for a complete real-data run, extract the compact archive into a trusted evidence folder containing `provenance.json`, `development/`, `historical/`, and `final/`. Verify the freeze, all expected `summary.csv` rows, `test_manifest.csv` and `transfer_manifest.csv`, matching prediction keys, and `primary_comparisons.json`. From project root run:
+
+```powershell
+& .\.venv\Scripts\python.exe scripts/integrate_results.py 'outputs/workstation_study'
+```
+
+The integration script writes `paper/generated/measured_comparison.tex` with data and vector outputs alongside it after basic reconciliation. It does not independently validate all statistics, economics or venue claims. Update `research/claim-evidence-register.csv` and revise results tables, then discussion/limitations, then conclusion and abstract. Sync the exact rerun protocol and the complete ablation list with `paper/sections/experiments.tex`. Keep author-reported source numbers distinct from controlled reruns. Leave unresolved findings marked pending or inconclusive.
+
+**Manuscript continuity:** `paper/main.tex` uses the official IEEE Access class with local style, font and graphic assets. The eleven-source bibliography and four SVG/PDF diagram pairs are already present. Expand to 40–60 relevant sources, mostly recent, with DOI/version and claim-level checks. Continue from `research/literature_search_20261027.md`, `research/reference-ledger.csv`, and `research/reference-audit/`. The current audit records ten pending and one verified-recorded entry, with correction/withdrawal/retraction notices still to review. Verify the target journal's fit and quartile by named database, category and year independently of the template. Obtain author-approved identities/affiliations, biographies, funding, competing interests, data/access declarations and AI-use disclosure before submission.
+
+**Build on the new PC:** use a working pdfLaTeX distribution with BibTeX and `latexmk` (TeX Live or correctly configured MiKTeX). From the project root, regenerate editable diagrams only when their source changed with `python scripts/build_figures.py` in the project environment. Then from `paper/` run:
+
+```text
+latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=build main.tex
+```
+
+On the old workstation the built-in compiler hit a MiKTeX registry access error. Its Tectonic/XeTeX fallback lacked the pdfTeX primitive needed by the official class. Keep the existing IEEE Access class and build using pdfLaTeX. `paper/vmi_draft.pdf` and `paper/build/main.pdf` are dated 11 October and are stale against the 27 October source. Check the fresh compile log, citation/DOI links, and every rendered page before calling the current draft built or visually verified. See `paper/README.md`. `scripts/package_project.py` is for a later fresh, inspected build; it is not the migration procedure.
+
+## 11. Verification history and continuation log
+
+| Milestone | Recorded outcome | Evidence |
+| --- | --- | --- |
+| October notebook setup repairs | Blank upload paths now fail at input preflight. Explicit settings, dependency ordering, repeated setup, and stale-settings guards cover the reported Kaggle errors. The failed Kaggle attempts stopped before training | `tests/test_input_preflight.py`, `tests/test_notebook_setup.py`, `research/validation.md` |
+| 27 October engineering hardening | 76 passing tests in the recorded suite. Atomic checkpoint/result writes, identity checks and CPU epoch-boundary resume equivalence checked. Coverage includes timestamp and causal split logic, alignment/decoder/gate paths, metric, economics and export logic. The expanded `r5` fixture failed on ensemble style routing; fixed and rerun as `r6` | `research/validation.md`, `research/pilot_report_20261027.md`, `outputs/local_pilot_20261027_r5/`, `outputs/local_pilot_20261027_r6/engineering/recovery_verification.json` |
+| 27 October real-data CPU pilot | SPY/QQQ SIP 2018–2024, 256 eligible samples per partition, two capped epochs, 26/26 jobs, 395.40 s. One missing SPY bar on 12 August 2019. 2025 was not requested. Recovery took 130.96 s, with 53 weight files unchanged. Prediction reconciliation ran both times, and the recovery check did not compare their file hashes | `outputs/local_market_pilot_20261027_r1/` (`data_quality.json`, `coverage_by_session.csv`, `pilot/pilot.json`, `pilot/recovery_verification.json`, `vmi_evidence.zip`) |
+| Pilot gate behavior | Median per-window gate near 0.036 after two capped epochs; sensitivity controls near 0.008 at 0.025 and 0.102 at 0.10. Mean historical OHLC reconstruction error near 0.195. These are engineering diagnostics. The value of the gate for unseen forecasts remains open | `research/pilot_report_20261027.md`, `outputs/local_market_pilot_20261027_r1/pilot/` |
+| 17 December handoff | Local Jupyter workflow delivered for the 4090 workstation. All 76 existing tests and the full CPU notebook smoke passed on the source PC. CPU-only real-stage refusal was checked. The CUDA/AMP check and real-data GPU pilot remain pending on the destination | `vmi_local.ipynb`, `outputs/local_notebook_validation/vmi_local_smoke_executed.ipynb`, §2 setup, §9 settings |
+
+Append one entry after each new milestone so another PC or chat can resume. Record date/stage, executed notebook path, hashes, data range and eligibility checks, environment, completed and failed routes, preserved output location, effect on prior evidence, and next action. For unresolved items state the missing artifact or decision. Continue from the last verified stage.
+
+Current authorization covers this private research study, local verification and experiments, and draft preparation. Paid purchases, public redistribution, publication/submission, author contact and live trading require separate authorization.

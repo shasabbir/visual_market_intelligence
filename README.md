@@ -2,18 +2,15 @@
 
 Pre-results research implementation: price-grounded, rendering-conditioned fusion for US intraday prediction. No profitability or publication-quality empirical result is established yet.
 
-## Start on Kaggle
+## Start in JupyterLab on Windows
 
-1. Upload `vmi_kaggle.ipynb`. It embeds the tested Python package; no repository upload is required.
-2. Run its default `STAGE = "smoke"`. This uses synthetic fixtures only.
-3. Attach your SIP 15-minute CSV/Parquet and metadata, or choose `DATA_SOURCE = "alpaca"` and add Kaggle Secrets `ALPACA_API_KEY` / `ALPACA_SECRET_KEY`. Describe your permitted use in `ALPACA_LICENSE_NOTE`.
-4. Set `STAGE = "pilot"`; use a GPU. Return the executed notebook and exported `vmi_evidence.zip` so runtime, data coverage, and training behaviour can be checked before expensive comparisons.
-5. After pilot review, run `development`. The full matrix includes four tuning trials per neural baseline. This can require multiple Kaggle sessions; completed compatible checkpoints resume automatically.
-6. Historical folds use `HISTORICAL_FOLD = 2022`, `2023`, or `2024` with the same data. Each uses training through two years before its test, then separate selection/calibration/policy blocks in the preceding year. These runs are not implied by running `development`.
-7. Save the notebook version to preserve `/kaggle/working/vmi_outputs`. Attach the prior output directory to a fresh run and set `RESUME_DIR` if needed. Do not resume into a nonempty destination.
-8. For `final`, set `FREEZE_PATH` to the restored `development/frozen.json`. Final choices, source/data identities, model list, seeds, and ablations are taken from this record. Source changes require development to be rerun; do not patch the freeze to bypass it.
+1. Copy the working project and set up the CUDA-enabled **VMI GPU (Python 3.12)** kernel. Follow [plan.md](plan.md) for the environment and exact settings.
+2. Open `vmi_local.ipynb` and run all cells with `STAGE = "smoke"`. Confirm that the synthetic CUDA/AMP check passes on the RTX 4090.
+3. For real data, set `DATA_SOURCE = "alpaca"` with a private `.env` containing `ALPACA_API_KEY` and `ALPACA_SECRET_KEY`. Set the actual `ALPACA_LICENSE_NOTE`. Alternatively use `DATA_SOURCE = "upload"` with local SIP bars and their provenance JSON.
+4. Run `pilot`; inspect coverage, GPU memory, elapsed time, finite gradients and checkpoint recovery. Then run `development`, followed by `development` with `HISTORICAL_FOLD` set to `2022`, `2023` and `2024` in separate runs. Use `final` with `HISTORICAL_FOLD = None` when the frozen development and fold outputs are ready.
+5. Keep the same `RUN_DIR`, configuration, data identity and environment during continuation. Rerun the same stage to resume compatible checkpoints. The compact ZIP is for evidence review. Preserve the full run folder for continuation.
 
-The compact evidence ZIP omits checkpoints, scaler pickles, and raw data. Keep **the full Kaggle output directory** for continuation; return the compact ZIP and executed notebook for manuscript integration. Do not upload licensed raw data publicly. Load only your own trusted checkpoints/pickles.
+The active workflow runs entirely on the workstation. `vmi_kaggle.ipynb` and the example JSON configurations retain the historical workflow and support its regression checks.
 
 ## Uploaded data contract
 
@@ -39,6 +36,33 @@ Optional official event calendar CSV: `session,event,source_url`, with ISO date,
 
 ## Local development
 
+### Local diagnostics
+
+The local engineering pilot exercises every configured baseline and ablation (26 jobs by default, including two reliability-scale controls and the probability ensemble), calibration, threshold routing, prediction reconciliation, and held-out styles. Its synthetic route uses four distinct fixture years and never 2025. Nothing from that route may enter research performance tables.
+
+```text
+python scripts/run_local_pilot.py --synthetic-engineering --samples 128 --epochs 2 --output outputs/YOUR_NEW_ENGINEERING_RUN
+python scripts/verify_pilot_recovery.py outputs/YOUR_NEW_ENGINEERING_RUN/engineering
+```
+
+To run the actual local market pilot, supply authorized SPY/QQQ SIP bars covering 2018–2024 and truthful provenance:
+
+```text
+python scripts/run_local_pilot.py --data-path PATH_TO_BARS --metadata-path PATH_TO_METADATA --output outputs/YOUR_NEW_MARKET_PILOT
+```
+
+Or use the private local `.env` route (the file is ignored by Git and its values are never printed or copied):
+
+```powershell
+python scripts/run_local_pilot.py --alpaca-env .env --license-note "Private research access through my Alpaca account; redistribution is not authorized." --samples 256 --epochs 2 --output outputs/YOUR_NEW_MARKET_PILOT
+```
+
+Use `vmi_local.ipynb` for the GPU pilot and full study. The earlier capped CPU pilot established that the code paths execute with SPY/QQQ. Workstation performance and full-study results are pending.
+
+Checkpoint identities now include scientific settings, split content, scaler state, numeric feature hashes and rendered-view settings. Interrupted writes preserve prior committed checkpoints. Changed semantic configurations require a new run directory; do not patch old specifications or freezes. The optional bounded uint8 image cache changes storage only. Pilot sampling retains synchronous cross-asset pairs for the shuffled control.
+
+The `no_grounding_loss` ablation is explicitly an **untrained-decoder negative control**. The new `no_grounding_mechanism` control removes the grounding objective and both reconstruction-derived gate descriptors together. Neither is presented as proof of mechanism value without real-data comparisons.
+
 Python 3.10+:
 
 ```text
@@ -46,7 +70,7 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 python -m pytest -q
 python -m vmi --stage smoke
-python scripts/build_notebook.py
+python scripts/build_local_notebook.py
 ```
 
 Use the environment's Python executable after activation. Real-data CLI runs accept `--config PATH_TO_JSON`; all fields are the `Config` dataclass fields. `--fold YEAR` runs one historical development fold. No API keys belong in configuration JSON.
@@ -61,7 +85,7 @@ Use the environment's Python executable after activation. Real-data CLI runs acc
 
 - This is intraday prediction, not HFT, order-book modelling, or executable trading.
 - Charts are deterministic representations of already available numerical data.
-- The IEEE comparator is a ViT-HOG-temporal **adaptation**, not an exact TFT reproduction: pretrained resources and missing original settings are not guessed.
+- The IEEE comparator is a ViT-HOG-TFT-inspired **adaptation**, not an exact reproduction: it implements feature selection, LSTM recurrence, self-attention, gated residual processing, patch-ViT and HOG fusion, while unavailable pretrained resources and original settings are not guessed.
 - The capacity control `numeric_wide` chooses a four-head-compatible width by parameter count only, within 2% of VMI. Report exact counts; it is not an exact architectural match.
 - Historical revised bars and split adjustments are not a point-in-time feed reconstruction.
 - The fixed surviving instruments limit generalization and do not establish market-wide economic value.

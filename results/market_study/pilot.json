@@ -1,0 +1,287 @@
+{
+  "synthetic": false,
+  "research_results": false,
+  "source": {
+    "source_hash": "942b1180ba9d3302d93f7743eacfdaee17bf9b8d373dbf4fa398e1ab5c26a3cd",
+    "data_hash": "91a8e202c46ca3aa543bd56d20bf919340cfba857f36eadc7941698257496ef8",
+    "protocol": "vmi-0.2",
+    "synthetic": false
+  },
+  "manifest_hashes": {
+    "train": "6b77394c8e01fa21951ce0b2841c246f130fd1636d5e5b51b5eeb2ab89a4d7e9",
+    "validation": "f25f88c30d5e1b12568d48da46bde5eb87997fe21524edee41ea1a86fbd735d7",
+    "calibration": "8a7e8e683665d9f5a0120cb686aa70c658c14e7d883ed833fb7c578db942fdab",
+    "policy": "3b1c902b074adbe1b343fd3b803dccc17b30bbce90df74b58ce6c7d949ae88d2"
+  },
+  "config_sha256": "ef7c8f335f40670dde7f6e3a58c01cf31bd37a32c529c8de95537da17629b6f2",
+  "jobs": 26,
+  "elapsed_seconds": 48.30776379999588,
+  "environment": {
+    "python": "3.12.16",
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "cuda": "12.8",
+    "torch": "2.11.0+cu128",
+    "precision": "AMP float16",
+    "packages": {
+      "numpy": "2.6.0",
+      "pandas": "3.1.2",
+      "torch": "2.11.0+cu128",
+      "scikit-learn": "1.10.0",
+      "pandas_market_calendars": "5.7.3"
+    }
+  },
+  "neural_models": {
+    "chart_cnn": {
+      "parameters": 52099,
+      "peak_gpu_bytes": 118369280,
+      "updates": 4,
+      "skipped": 0,
+      "training_and_validation_seconds": 1.2136092000000644
+    },
+    "chart_vit": {
+      "parameters": 405123,
+      "peak_gpu_bytes": 168790016,
+      "updates": 4,
+      "skipped": 0,
+      "training_and_validation_seconds": 0.35373729999992065
+    },
+    "concat": {
+      "parameters": 476547,
+      "peak_gpu_bytes": 153412096,
+      "updates": 4,
+      "skipped": 0,
+      "training_and_validation_seconds": 0.24498429999221116
+    },
+    "concat_two_view": {
+      "parameters": 476547,
+      "peak_gpu_bytes": 254395392,
+      "updates": 4,
+      "skipped": 0,
+      "training_and_validation_seconds": 1.1393402000248898
+    },
+    "cross_attention": {
+      "parameters": 542595,
+      "peak_gpu_bytes": 157974016,
+      "updates": 4,
+      "skipped": 0,
+      "training_and_validation_seconds": 0.33810409999568947
+    },
+    "ieee_adaptation": {
+      "parameters": 1528859,
+      "peak_gpu_bytes": 218002944,
+      "updates": 4,
+      "skipped": 0,
+      "training_and_validation_seconds": 2.129703500017058
+    },
+    "lstm": {
+      "parameters": 291715,
+      "peak_gpu_bytes": 55085056,
+      "updates": 4,
+      "skipped": 0,
+      "training_and_validation_seconds": 0.22548210000968538
+    },
+    "numeric_transformer": {
+      "parameters": 292483,
+      "peak_gpu_bytes": 46008320,
+      "updates": 4,
+      "skipped": 0,
+      "training_and_validation_seconds": 0.4759911000437569
+    },
+    "numeric_wide": {
+      "parameters": 537139,
+      "peak_gpu_bytes": 73049088,
+      "updates": 4,
+      "skipped": 0,
+      "training_and_validation_seconds": 0.21064839998143725
+    },
+    "vmi": {
+      "parameters": 535758,
+      "peak_gpu_bytes": 270939136,
+      "updates": 4,
+      "skipped": 0,
+      "training_and_validation_seconds": 0.8503077000204939
+    },
+    "vmi_equal_gate": {
+      "parameters": 535758,
+      "peak_gpu_bytes": 269710848,
+      "updates": 4,
+      "skipped": 0,
+      "training_and_validation_seconds": 0.4811801000032574
+    },
+    "vmi_no_alignment": {
+      "parameters": 535758,
+      "peak_gpu_bytes": 270922752,
+      "updates": 4,
+      "skipped": 0,
+      "training_and_validation_seconds": 0.5922391999920364
+    },
+    "vmi_no_consistency": {
+      "parameters": 535758,
+      "peak_gpu_bytes": 270939136,
+      "updates": 4,
+      "skipped": 0,
+      "training_and_validation_seconds": 0.5106291999982204
+    },
+    "vmi_no_disagreement_gate": {
+      "parameters": 535758,
+      "peak_gpu_bytes": 270947328,
+      "updates": 4,
+      "skipped": 0,
+      "training_and_validation_seconds": 0.5090180000115652
+    },
+    "vmi_no_error_gate": {
+      "parameters": 535758,
+      "peak_gpu_bytes": 270947328,
+      "updates": 4,
+      "skipped": 0,
+      "training_and_validation_seconds": 0.4699137999850791
+    },
+    "vmi_no_grounding_loss": {
+      "parameters": 535758,
+      "peak_gpu_bytes": 270939136,
+      "updates": 4,
+      "skipped": 0,
+      "training_and_validation_seconds": 0.5195104999875184
+    },
+    "vmi_no_grounding_mechanism": {
+      "parameters": 535758,
+      "peak_gpu_bytes": 270955520,
+      "updates": 4,
+      "skipped": 0,
+      "training_and_validation_seconds": 0.4703002000169363
+    },
+    "vmi_no_regime": {
+      "parameters": 535758,
+      "peak_gpu_bytes": 270939648,
+      "updates": 4,
+      "skipped": 0,
+      "training_and_validation_seconds": 0.47800450000795536
+    },
+    "vmi_no_reliability": {
+      "parameters": 535758,
+      "peak_gpu_bytes": 270955520,
+      "updates": 4,
+      "skipped": 0,
+      "training_and_validation_seconds": 0.5423828999919351
+    },
+    "vmi_no_visual_objectives": {
+      "parameters": 535758,
+      "peak_gpu_bytes": 270939136,
+      "updates": 4,
+      "skipped": 0,
+      "training_and_validation_seconds": 0.45388839999213815
+    },
+    "vmi_reliability_scale_0025": {
+      "parameters": 535758,
+      "peak_gpu_bytes": 270939136,
+      "updates": 4,
+      "skipped": 0,
+      "training_and_validation_seconds": 0.48025069999857806
+    },
+    "vmi_reliability_scale_0100": {
+      "parameters": 535758,
+      "peak_gpu_bytes": 270939136,
+      "updates": 4,
+      "skipped": 0,
+      "training_and_validation_seconds": 0.46359829997527413
+    },
+    "vmi_shuffled": {
+      "parameters": 535758,
+      "peak_gpu_bytes": 270939136,
+      "updates": 4,
+      "skipped": 0,
+      "training_and_validation_seconds": 0.48144169998704456
+    },
+    "vmi_single_view": {
+      "parameters": 535758,
+      "peak_gpu_bytes": 167641600,
+      "updates": 4,
+      "skipped": 0,
+      "training_and_validation_seconds": 0.3534675999835599
+    }
+  },
+  "peak_gpu_bytes": 270955520,
+  "finite_updates": 96,
+  "amp_skips": 0,
+  "reconciled": true,
+  "weights_count": 53,
+  "weights_digest": "1729e379ac258cc3312cb6262b471a2d545b74ad96bcf6a72f2c3999f43a4376",
+  "predictions_count": 100,
+  "predictions_digest": "c11b54730a95616115ca29e6dd59b36b85575b3168f93913bf898fe254cf2232",
+  "quality": {
+    "raw_rows": 220449,
+    "regular_session_rows": 91212,
+    "off_session_rows_excluded": 129237,
+    "expected_calendar_slots": 91212,
+    "note": "Missing expected slots split sample dependencies; fixed surviving instrument universe limits generalization"
+  },
+  "resume_elapsed_seconds": 13.007599699980346,
+  "unchanged_on_resume": true,
+  "notebooks": [
+    {
+      "started_utc": "20261229T120218690338Z",
+      "elapsed_seconds": 179.12960029998794,
+      "kernel": "vmi-gpu",
+      "executed": "outputs\\notebooks\\20261229T120218690338Z_pilot\\executed.ipynb",
+      "notebook_sha256": "939f3e65cb7bd4b8d961d8bdd7b6f2bf693cb0d295dae331ca7e26c931531e4b",
+      "executed_sha256": "6188842b20467f13436fc1be1e77e80facec8108af032db8a6c853798997cee0",
+      "provenance_sha256": "b74cb9d7cabda1c9a4e1b32eb142496ec7a3a480024c14fa0f8de618bd2a044b"
+    },
+    {
+      "started_utc": "20261229T120536241732Z",
+      "elapsed_seconds": 25.318694199988386,
+      "kernel": "vmi-gpu",
+      "executed": "outputs\\notebooks\\20261229T120536241732Z_pilot\\executed.ipynb",
+      "notebook_sha256": "939f3e65cb7bd4b8d961d8bdd7b6f2bf693cb0d295dae331ca7e26c931531e4b",
+      "executed_sha256": "75a625da88624b7102828e7929285033ebcc83eaae87b38463632565587ec97c",
+      "provenance_sha256": "f3e9a7420e5559910cd42183215c0f7c7efc444b5f7f7055f1a9ba1b6c4676dc"
+    }
+  ],
+  "settings": {
+    "batch_size": 32,
+    "effective_batch_size": 128,
+    "max_samples": 256,
+    "epochs": 2,
+    "symbols": [
+      "SPY",
+      "QQQ"
+    ],
+    "models": [
+      "numeric_transformer",
+      "numeric_wide",
+      "lstm",
+      "chart_cnn",
+      "chart_vit",
+      "concat",
+      "concat_two_view",
+      "cross_attention",
+      "ensemble",
+      "ieee_adaptation",
+      "vmi",
+      "xgboost"
+    ],
+    "ablations": [
+      "no_alignment",
+      "no_grounding_loss",
+      "no_error_gate",
+      "no_disagreement_gate",
+      "no_consistency",
+      "equal_gate",
+      "no_regime",
+      "single_view",
+      "no_reliability",
+      "no_visual_objectives",
+      "no_grounding_mechanism",
+      "shuffled",
+      "reliability_scale_0025",
+      "reliability_scale_0100"
+    ],
+    "learning_rate": 0.0001,
+    "dropout": 0.1,
+    "num_workers": 0,
+    "seed": 17
+  },
+  "validation_scope": "capped pilot, no held-out performance estimates"
+}

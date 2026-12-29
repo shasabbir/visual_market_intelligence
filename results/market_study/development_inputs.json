@@ -1,0 +1,210 @@
+{
+  "identity": {
+    "origin": {
+      "source_hash": "942b1180ba9d3302d93f7743eacfdaee17bf9b8d373dbf4fa398e1ab5c26a3cd",
+      "data_hash": "5443896ff9501df3cf878c620d6dd3f9549b6d2ad1d3e7d71ebcecc3453fc38c",
+      "protocol": "vmi-0.2",
+      "synthetic": false
+    },
+    "scientific_config": {
+      "symbols": [
+        "SPY",
+        "QQQ",
+        "IWM",
+        "DIA",
+        "XLK",
+        "XLF",
+        "XLE",
+        "XLV",
+        "XLI",
+        "XLP"
+      ],
+      "transfer_symbols": [
+        "AAPL",
+        "MSFT",
+        "AMZN",
+        "JPM",
+        "XOM",
+        "JNJ",
+        "PG",
+        "KO",
+        "CAT",
+        "WMT"
+      ],
+      "lookback": 64,
+      "indicator_history": 256,
+      "horizon": 5,
+      "label_threshold": 0.001,
+      "d_model": 128,
+      "dropout": 0.1,
+      "learning_rate": 0.0001,
+      "weight_decay": 0.0001,
+      "batch_size": 32,
+      "effective_batch_size": 128,
+      "epochs": 20,
+      "patience": 3,
+      "seeds": [
+        17,
+        42,
+        2025
+      ],
+      "models": [
+        "numeric_transformer",
+        "numeric_wide",
+        "lstm",
+        "chart_cnn",
+        "chart_vit",
+        "concat",
+        "concat_two_view",
+        "cross_attention",
+        "ensemble",
+        "ieee_adaptation",
+        "vmi",
+        "xgboost"
+      ],
+      "ablations": [
+        "no_alignment",
+        "no_grounding_loss",
+        "no_error_gate",
+        "no_disagreement_gate",
+        "no_consistency",
+        "equal_gate",
+        "no_regime",
+        "single_view",
+        "no_reliability",
+        "no_visual_objectives",
+        "no_grounding_mechanism",
+        "shuffled",
+        "reliability_scale_0025",
+        "reliability_scale_0100"
+      ],
+      "max_samples": 0,
+      "bootstrap_repetitions": 2000,
+      "bootstrap_block_days": 5,
+      "costs_bps": [
+        1,
+        5,
+        10
+      ],
+      "render_styles": [
+        0,
+        1
+      ]
+    },
+    "splits": {
+      "train": "a21a1fd679f4172c923e303bdeaa54aa9fadd29f20021123f6dd8fc521edad31",
+      "validation": "c692c4bf982301d13fd783621c64ddcef323865c35fad3b7d258e12e21e29ced",
+      "calibration": "66831843553eeb2a2ba0e4c395971e6f9dacf89c915a80d2ebcb1d2f24ec7bff",
+      "policy": "ec0fcf4e9c3a7612b73c273461a40c5e002b89659a0e80d4569d379ed056fc7d"
+    }
+  },
+  "quality": {
+    "raw_rows": 851643,
+    "regular_session_rows": 456060,
+    "off_session_rows_excluded": 395583,
+    "expected_calendar_slots": 456060,
+    "note": "Missing expected slots split sample dependencies; fixed surviving instrument universe limits generalization"
+  },
+  "counts": {
+    "train": {
+      "eligible_samples": 312870,
+      "class_counts": {
+        "2": 111291,
+        "0": 101466,
+        "1": 100113
+      },
+      "unique_origins": 31287,
+      "singleton_origins": 0,
+      "instruments": {
+        "DIA": 31287,
+        "IWM": 31287,
+        "QQQ": 31287,
+        "SPY": 31287,
+        "XLE": 31287,
+        "XLF": 31287,
+        "XLI": 31287,
+        "XLK": 31287,
+        "XLP": 31287,
+        "XLV": 31287
+      },
+      "first_issue": "2018-01-19T16:00:00+00:00",
+      "last_issue": "2023-12-29T19:30:00+00:00"
+    },
+    "validation": {
+      "eligible_samples": 14850,
+      "class_counts": {
+        "1": 5969,
+        "2": 4666,
+        "0": 4215
+      },
+      "unique_origins": 1485,
+      "singleton_origins": 0,
+      "instruments": {
+        "DIA": 1485,
+        "IWM": 1485,
+        "QQQ": 1485,
+        "SPY": 1485,
+        "XLE": 1485,
+        "XLF": 1485,
+        "XLI": 1485,
+        "XLK": 1485,
+        "XLP": 1485,
+        "XLV": 1485
+      },
+      "first_issue": "2024-01-19T16:00:00+00:00",
+      "last_issue": "2024-04-30T18:30:00+00:00"
+    },
+    "calibration": {
+      "eligible_samples": 15150,
+      "class_counts": {
+        "1": 5606,
+        "2": 4994,
+        "0": 4550
+      },
+      "unique_origins": 1515,
+      "singleton_origins": 0,
+      "instruments": {
+        "DIA": 1515,
+        "IWM": 1515,
+        "QQQ": 1515,
+        "SPY": 1515,
+        "XLE": 1515,
+        "XLF": 1515,
+        "XLI": 1515,
+        "XLK": 1515,
+        "XLP": 1515,
+        "XLV": 1515
+      },
+      "first_issue": "2024-05-17T15:00:00+00:00",
+      "last_issue": "2024-08-30T18:30:00+00:00"
+    },
+    "policy": {
+      "eligible_samples": 14820,
+      "class_counts": {
+        "1": 6031,
+        "2": 4469,
+        "0": 4320
+      },
+      "unique_origins": 1482,
+      "singleton_origins": 0,
+      "instruments": {
+        "DIA": 1482,
+        "IWM": 1482,
+        "QQQ": 1482,
+        "SPY": 1482,
+        "XLE": 1482,
+        "XLF": 1482,
+        "XLI": 1482,
+        "XLK": 1482,
+        "XLP": 1482,
+        "XLV": 1482
+      },
+      "first_issue": "2024-09-19T15:00:00+00:00",
+      "last_issue": "2024-12-31T19:30:00+00:00"
+    }
+  },
+  "source_digests_sha256": "be5e536b8ec7ba45fb151552434c617da206efd932a55711a36c5319d73e8330",
+  "retrieved": "2026-12-29T12:10:45.693408+00:00",
+  "dates_disjoint": true,
+  "price_and_label_check": true
+}

@@ -2,7 +2,7 @@
 
 Pre-results research implementation: price-grounded, rendering-conditioned fusion for US intraday prediction. No profitability or publication-quality empirical result is established yet.
 
-The [workstation report](results/workstation_20261229/README.md) separates synthetic checks from the pending market pilot. See [the working manuscript](paper/vmi_draft.pdf) and [continuation plan](plan.md). Keep the final year locked until explicitly requested and all fold checks pass.
+See the [synthetic checks](results/workstation_20261229/README.md), [verified market pilot](results/market_study/pilot.json) and [development audit](results/market_study/development_inputs.json). Section 15 of the plan covers power-loss recovery. See [the working manuscript](paper/vmi_draft.pdf) and [continuation plan](plan.md). Keep the final year locked until explicitly requested and all fold checks pass.
 
 ## Start in JupyterLab on Windows
 

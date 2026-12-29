@@ -1,10 +1,10 @@
 # VMI project handoff and study plan
 
-**29 December 2026, workstation update.** CUDA smoke and synthetic recovery passed. The real pilot failed at the local credential check. Next step in §13. Development and the historical evaluations have not run here. Keep 2025 locked until explicitly requested and verified. Earlier records below describe the previous PC.
+**29 December 2026, real-data run.** Both GPU pilot passes and the recovery audit succeeded. Development started on the ten primary ETFs. The user explicitly authorized final after verification of the development freeze and all three historical folds. See §14 for current evidence. Older sections are historical snapshots.
 
 ## 1. Start here on the new PC
 
-The project is **Visual Market Intelligence: Price-Grounded Fusion for Intraday Market Prediction**. All research stages will run in **`vmi_local.ipynb` on the new Windows PC** with the user-reported RTX 4090 (24 GB VRAM), 14th-generation Core i9 and 64 GB RAM. The earlier CPU pilot is recorded in the handoff only. On this PC the next milestone is the real-data GPU pilot, followed by uncapped development and three historical folds.
+The project is **Visual Market Intelligence: Price-Grounded Fusion for Intraday Market Prediction**. All research stages will run in **`vmi_local.ipynb` on the new Windows PC** with the user-reported RTX 4090 (24 GB VRAM), 14th-generation Core i9 and 64 GB RAM. The earlier CPU pilot is recorded in the handoff only. On this PC the new real-data pilot and replay passed. Follow §14 for the uncapped study.
 
 | Item | Status at this handoff | Where to check |
 | --- | --- | --- |
@@ -12,8 +12,8 @@ The project is **Visual Market Intelligence: Price-Grounded Fusion for Intraday 
 | Local notebook | `vmi_local.ipynb`, revision `local-windows-r1`. Uses the adjacent versioned package, CUDA preflight, local data or `.env`, and persistent output directories | `scripts/build_local_notebook.py`, §9 |
 | Local validation | 83 tests passed. The current RTX 4090 passed smoke, synthetic pilot and recovery checks | [Workstation report](results/workstation_20261229/README.md) |
 | Previous market pilot (originals absent here) | CPU, SPY/QQQ 2018–2024, 26/26 jobs, 91,211 of 91,212 expected regular-session bars | `outputs/local_market_pilot_20261027_r1/pilot/pilot.json`; read `research/pilot_report_20261027.md` |
-| GPU pilot and full study | GPU pilot, development, folds and final are pending on the new workstation | `outputs/workstation_study_pilot/` and `outputs/workstation_study/` after execution |
-| IEEE Access draft | Methods and synthetic implementation checks. Nine-page official-class PDF, 40 references and three editable figures | `paper/main.tex`, `paper/README.md`, `research/reference-audit/audit.md` |
+| GPU pilot and full study | GPU pilot passed, development started. See §14 for the remaining milestones | `outputs/workstation_study_pilot/` and `outputs/workstation_study/` after execution |
+| IEEE Access draft | Methods and implementation checks. Nine-page official-class PDF, 40 references and three editable figures | `paper/main.tex`, `paper/README.md`, `research/reference-audit/audit.md` |
 
 An incoming collaborator can use this prompt after copying the project:
 
@@ -327,3 +327,32 @@ This supersedes the execution status and outstanding implementation notes in §1
 After acceptance, use `scripts/execute_local.py development` and inspect the gate diagnostic and freeze. Then use `development --fold 2022`, `development --fold 2023` and `development --fold 2024` separately under the same Python interpreter and `outputs/workstation_study`. Verify the actual evidence before any explicit final request is acted on. Preserve negative results. Any backtest uses the pre-test policy with 1, 5 and 10 basis points per side. Do not make orders or upload licensed observations, price-bearing predictions or credentials.
 
 **Manuscript.** `paper/vmi_draft.pdf`, SHA-256 `05d878fa743e7eb0b1e681b13ecef3a176af3a1f4cd0500d4a72b64f1ca06f47`. Nine pages with 40 cited references, three vector figures and separate implementation checks. No empirical market results, economic conclusions or ranking claim. MiKTeX and BibTeX succeeded. Template title/header box diagnostics remain.
+
+## 14. Authorized SIP study — 29 December 2026
+
+The user supplied the local credential file and explicitly requested final after the freeze and all three held-out folds are verified. Request only market-data bars. Keep credentials, price-bearing records and raw model artifacts private. The same notebook, package hashes, RTX 4090, kernel and settings as §13 apply. A CUDA operation and a 2024 SPY SIP request passed (HTTP 200, three bars). No trading endpoint was used.
+
+**Pilot evidence.** [Machine-readable summary](results/market_study/pilot.json). The SPY and QQQ 2018–2024 SIP download returned 220,449 bars, with all 91,212 scheduled bars present and 129,237 off-session bars excluded. The old CPU handoff listed one fewer scheduled observation. Do not combine the two vintages. The new data identity is `91a8e202c46ca3aa543bd56d20bf919340cfba857f36eadc7941698257496ef8`. Source identity is `942b1180ba9d3302d93f7743eacfdaee17bf9b8d373dbf4fa398e1ab5c26a3cd`. The new study began at commit `8208962815270061a554f3f4f30f7af50c2dec93`.
+
+- First pass in `outputs/notebooks/20261229T120218690338Z_pilot/`, including `executed.ipynb`, source, settings and a full copy of the initial output. Notebook 179.13 s, pilot matrix 48.31 s. All 26 jobs, 96 finite optimizer updates, no AMP skips and peak 270,955,520 bytes allocated. Microbatch 32, effective batch 128, two epochs and 256 examples per partition. The shuffled pairing changed every training pair.
+- Recovery in `outputs/notebooks/20261229T120536241732Z_pilot/` and `outputs/workstation_study_pilot/`. New kernel, 25.32 s including startup and export, 13.01 s for the matrix. The audits `first.json` and `second.json` matched all 53 weights and modification times and all 100 prediction files. Both audits recomputed metrics. No pilot forecasts enter the study results.
+- Development started at 12:06:10 UTC in `outputs/notebooks/20261229T120610266375Z_development/`. Run directory `outputs/workstation_study`. The first 14 symbol-year files were copied from the verified pilot cache with hash checks. The other 56 development slices come from the same endpoint. Command `.venv\Scripts\python -u scripts/continue_study.py --include-final`. Logs `outputs/study01.log`, `outputs/study01.err` and `outputs/workstation_progress/latest.json`. Check live processes before restarting. A fresh kernel opens for each stage. If interrupted, retain all inputs, completed stage markers and compatible epoch checkpoints.
+- After development, verify validation keys, all trained specifications, data hashes and the selected model diagnostics. Preserve the planned method even for weak or negative gate effects. Do not optimize the model in response to historical or locked results. Evaluate 2022, 2023 and 2024 in order. Recompute all 36 model-year reports before 2025 retrieval. After final, run `scripts/reconcile_study.py` to audit all standard and alternate-style predictions, economics and paired comparisons. Publish aggregate evidence only. Optional event strata remain excluded because no independently verified calendar was supplied.
+
+**Next step.** Monitor development and each subsequent stage, then update the manuscript and commit the verified aggregate results. No holdout result has been inferred from pilot evidence.
+
+## 15. Power-loss recovery — 29 December 2026
+
+**Resume after a shutdown.** From the project root on this workstation, with the original private environment file, kernel and trusted output tree in place, run the following once if the prior process has exited. When working through Codex, the agent performs this step. No automatic launch on Windows login is configured.
+
+```powershell
+.venv\Scripts\python -u scripts/resume_workstation.py --include-final
+```
+
+The user explicitly authorized final, conditional on verification. The restart command checks for a live training process, verifies the latest backup, restores missing files without overwriting newer work, checks the original data and source identities, reads the last and best model files, checks optimizer history and starts the backup watcher. Incompatible or corrupted checkpoint pairs require review of the previous valid index before restart. Do not discard the current output tree. The runner rechecks completed stages and resumes interrupted model fits at the last saved epoch. It may repeat validation, calibration, policy selection, inference, export or the unfinished part of an epoch. XGBoost resumes at saved trial or model boundaries. The dashboard command is `.venv\Scripts\python scripts/study_status.py`.
+
+**Local copies.** Native checkpoints include best and latest model, optimizer, scheduler, loss scaler, random generators and training history. The additional watcher checks for changed files every 15 seconds while the study process is alive. Data and versions stay local in `outputs/recovery/objects`, `outputs/recovery/index` and `outputs/recovery/status.json`. Completed snapshots contain the study, pilot, stage records, executed notebook saves, source snapshots, manifests, data slices, metrics, model files and scalers. Identical contents share one object. Temporary files, environment secrets, generated ZIPs and regenerable memory-mapped arrays are excluded. Power loss can interrupt an unsaved step. These are same-drive backups. They cannot protect against disk failure. Verify the latest complete snapshot with `.venv\Scripts\python scripts/recovery_store.py --verify`.
+
+The first drill restored 1,284 files from 757 unique objects into an isolated directory, checked hashes and validated all 26 current study checkpoint pairs covering 202 epochs, including optimizer and generator state. See `outputs/recovery/restore_test.json`. A second snapshot tracked the next committed epoch while training continued. Live processes on the initial run were 27256 for the study and a separate watcher launched with `scripts/recovery_store.py --watch 27256`. Never reuse an old process ID after restart.
+
+**Independent data audit.** `scripts/verify_development_inputs.py` checked the original 70 input hashes, session grid, partition boundaries and synchronized 10-ETF timestamps, then matched all entry and exit prices and labels by instrument and timestamp to observed bars. 456,060 regular bars out of 851,643, with 357,690 eligible windows across fit, selection, calibration and policy. SHA-256 for the primary history is `5443896ff9501df3cf878c620d6dd3f9549b6d2ad1d3e7d71ebcecc3453fc38c`. Aggregate details in [the development audit](results/market_study/development_inputs.json). The independent check used the development provenance before the final extension.

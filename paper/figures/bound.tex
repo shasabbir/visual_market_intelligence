@@ -1,0 +1,19 @@
+\begin{tikzpicture}[vmi]
+\begin{scope}[x=310mm,y=30mm]
+\foreach \y/\label in {0/0,0.25/.25,0.50/.50,0.75/.75,1/1}{
+ \draw[vmiInk!18] (0,\y)--(.2,\y);
+ \node[left] at (0,\y) {\label};}
+\foreach \x/\label in {0/0,0.05/.05,0.1/.10,0.15/.15,0.2/.20}{
+ \draw[vmiInk] (\x,0)--(\x,-.03);
+ \node[below] at (\x,0) {\label};}
+\draw[vmiInk] (0,1.04)--(0,0)--(.203,0);
+\draw[vmiSea,very thick,domain=0:.2,samples=80] plot (\x,{exp(-\x/.05)});
+\foreach \x/\lab in {.05/.368,.10/.135,.15/.050}{
+ \draw[vmiRust,densely dashed] (\x,0)--(\x,{exp(-\x/.05)});
+ \fill[vmiRust] (\x,{exp(-\x/.05)}) circle[radius=.65mm];
+ \node[above right,text=vmiRust,inner sep=1mm] at (\x,{exp(-\x/.05)}) {\lab};}
+\node[rotate=90] at (-.034,.5) {Upper bound on $g_i$};
+\node[below] at (.1,-.16) {Error plus disagreement, $e_i+d_i$};
+\node[text=vmiSea] at (.128,.79) {$r_i=\exp[-(e_i+d_i)/0.05]$};
+\end{scope}
+\end{tikzpicture}

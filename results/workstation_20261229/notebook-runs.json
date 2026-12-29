@@ -1,0 +1,185 @@
+[
+  {
+    "stage": "smoke",
+    "fold": null,
+    "started_utc": "20261229T113953905415Z",
+    "kernel": "vmi-gpu",
+    "notebook_sha256": "939f3e65cb7bd4b8d961d8bdd7b6f2bf693cb0d295dae331ca7e26c931531e4b",
+    "settings": "STAGE = 'smoke'\nHISTORICAL_FOLD = None\nPROJECT_ROOT = \".\"  # folder containing vmi/, plan.md and this notebook\nRUN_DIR = \"outputs/workstation_study\"  # same directory from development through final\nMICRO_BATCH = 32  # must divide the fixed effective batch of 128\n\nDATA_SOURCE = \"alpaca\"  # alpaca or upload\nALPACA_ENV_FILE = \".env\"  # private, ignored, contains ALPACA_API_KEY and ALPACA_SECRET_KEY\nALPACA_LICENSE_NOTE = \"\"  # describe actual authorized SIP use and restrictions\nDATA_PATH = \"\"  # for upload: local CSV/Parquet file or bars-only directory\nMETADATA_PATH = \"\"  # for upload: provider/provenance JSON\nEVENT_PATH = \"\"  # optional official FOMC/CPI calendar CSV\nINPUT_READY = False\nEXECUTION_READY = False\n",
+    "run": "outputs\\workstation_study_smoke",
+    "status": "completed",
+    "executed": "outputs\\notebooks\\20261229T113953905415Z_smoke\\executed.ipynb",
+    "source_hash": "79b14b6d20df61a8419e4001926d45b2a0f64c6c660fa1d6534f0713be6947f3",
+    "elapsed_seconds": 29.56840029999148,
+    "updated_utc": "2026-12-29T11:40:23.503614+00:00",
+    "last_cell": 8,
+    "executed_sha256": "86db41563a2dd9ba7672c2b33c1ee89d9bcdde3bef54a46206ae26a28a617c28",
+    "cuda": {
+      "status": "passed",
+      "synthetic": true,
+      "gpu": "NVIDIA GeForce RTX 4090",
+      "microbatch": 32,
+      "torch": "2.11.0+cu128",
+      "cuda": "12.8",
+      "peak_gpu_bytes": 217764352,
+      "source_hash": "79b14b6d20df61a8419e4001926d45b2a0f64c6c660fa1d6534f0713be6947f3"
+    },
+    "synthetic": true,
+    "smoke": {
+      "status": "passed",
+      "synthetic": true,
+      "research_results": false,
+      "samples": 8,
+      "loss": 1.645724892616272,
+      "terms": {
+        "classification": 1.135162353515625,
+        "numeric": 1.1335561275482178,
+        "visual": 1.274323582649231,
+        "consistency": 0.16621915996074677,
+        "grounding": 0.12364574521780014
+      },
+      "environment": {
+        "python": "3.12.16",
+        "os": "Windows-11-10.0.26300-SP0",
+        "cpu": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "cuda": "12.8",
+        "torch": "2.11.0+cu128",
+        "precision": "AMP float16",
+        "packages": {
+          "numpy": "2.6.0",
+          "pandas": "3.1.2",
+          "torch": "2.11.0+cu128",
+          "scikit-learn": "1.10.0",
+          "pandas_market_calendars": "5.7.3"
+        }
+      },
+      "latency": {
+        "batch_size": 1,
+        "repetitions": 5,
+        "warmup": 5,
+        "median_ms": 6.609100004425272,
+        "p95_ms": 6.73864001291804,
+        "scope": "window transform, rendering, transfer, full model; excludes source IO",
+        "environment": {
+          "python": "3.12.16",
+          "os": "Windows-11-10.0.26300-SP0",
+          "cpu": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+          "gpu": "NVIDIA GeForce RTX 4090",
+          "cuda": "12.8",
+          "torch": "2.11.0+cu128",
+          "precision": "AMP float16",
+          "packages": {
+            "numpy": "2.6.0",
+            "pandas": "3.1.2",
+            "torch": "2.11.0+cu128",
+            "scikit-learn": "1.10.0",
+            "pandas_market_calendars": "5.7.3"
+          }
+        }
+      }
+    }
+  },
+  {
+    "stage": "smoke",
+    "fold": null,
+    "started_utc": "20261229T114849051626Z",
+    "kernel": "vmi-gpu",
+    "notebook_sha256": "939f3e65cb7bd4b8d961d8bdd7b6f2bf693cb0d295dae331ca7e26c931531e4b",
+    "settings": "STAGE = 'smoke'\nHISTORICAL_FOLD = None\nPROJECT_ROOT = \".\"  # folder containing vmi/, plan.md and this notebook\nRUN_DIR = \"outputs/workstation_study\"  # same directory from development through final\nMICRO_BATCH = 32  # must divide the fixed effective batch of 128\n\nDATA_SOURCE = \"alpaca\"  # alpaca or upload\nALPACA_ENV_FILE = \".env\"  # private, ignored, contains ALPACA_API_KEY and ALPACA_SECRET_KEY\nALPACA_LICENSE_NOTE = \"\"  # describe actual authorized SIP use and restrictions\nDATA_PATH = \"\"  # for upload: local CSV/Parquet file or bars-only directory\nMETADATA_PATH = \"\"  # for upload: provider/provenance JSON\nEVENT_PATH = \"\"  # optional official FOMC/CPI calendar CSV\nINPUT_READY = False\nEXECUTION_READY = False\n",
+    "run": "outputs\\workstation_study_smoke",
+    "status": "completed",
+    "executed": "outputs\\notebooks\\20261229T114849051626Z_smoke\\executed.ipynb",
+    "source_hash": "942b1180ba9d3302d93f7743eacfdaee17bf9b8d373dbf4fa398e1ab5c26a3cd",
+    "elapsed_seconds": 8.989469800028019,
+    "updated_utc": "2026-12-29T11:48:58.101557+00:00",
+    "last_cell": 8,
+    "executed_sha256": "5cfe807a015ffdf98ed9491a9e57d136ee94102084e71b6771cde7622002af39",
+    "cuda": {
+      "status": "passed",
+      "synthetic": true,
+      "gpu": "NVIDIA GeForce RTX 4090",
+      "microbatch": 32,
+      "torch": "2.11.0+cu128",
+      "cuda": "12.8",
+      "peak_gpu_bytes": 217764352,
+      "source_hash": "942b1180ba9d3302d93f7743eacfdaee17bf9b8d373dbf4fa398e1ab5c26a3cd"
+    },
+    "synthetic": true,
+    "smoke": {
+      "status": "passed",
+      "synthetic": true,
+      "research_results": false,
+      "samples": 8,
+      "loss": 1.645724892616272,
+      "terms": {
+        "classification": 1.135162353515625,
+        "numeric": 1.1335561275482178,
+        "visual": 1.274323582649231,
+        "consistency": 0.16621915996074677,
+        "grounding": 0.12364574521780014
+      },
+      "environment": {
+        "python": "3.12.16",
+        "os": "Windows-11-10.0.26300-SP0",
+        "cpu": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "cuda": "12.8",
+        "torch": "2.11.0+cu128",
+        "precision": "AMP float16",
+        "packages": {
+          "numpy": "2.6.0",
+          "pandas": "3.1.2",
+          "torch": "2.11.0+cu128",
+          "scikit-learn": "1.10.0",
+          "pandas_market_calendars": "5.7.3"
+        }
+      },
+      "latency": {
+        "batch_size": 1,
+        "repetitions": 5,
+        "warmup": 5,
+        "median_ms": 6.5279999980703,
+        "p95_ms": 6.931319989962503,
+        "scope": "window transform, rendering, transfer, full model; excludes source IO",
+        "environment": {
+          "python": "3.12.16",
+          "os": "Windows-11-10.0.26300-SP0",
+          "cpu": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+          "gpu": "NVIDIA GeForce RTX 4090",
+          "cuda": "12.8",
+          "torch": "2.11.0+cu128",
+          "precision": "AMP float16",
+          "packages": {
+            "numpy": "2.6.0",
+            "pandas": "3.1.2",
+            "torch": "2.11.0+cu128",
+            "scikit-learn": "1.10.0",
+            "pandas_market_calendars": "5.7.3"
+          }
+        }
+      }
+    }
+  },
+  {
+    "stage": "pilot",
+    "fold": null,
+    "started_utc": "20261229T114858901535Z",
+    "kernel": "vmi-gpu",
+    "notebook_sha256": "939f3e65cb7bd4b8d961d8bdd7b6f2bf693cb0d295dae331ca7e26c931531e4b",
+    "settings": "STAGE = 'pilot'\nHISTORICAL_FOLD = None\nPROJECT_ROOT = \".\"  # folder containing vmi/, plan.md and this notebook\nRUN_DIR = \"outputs/workstation_study\"  # same directory from development through final\nMICRO_BATCH = 32  # must divide the fixed effective batch of 128\n\nDATA_SOURCE = \"alpaca\"  # alpaca or upload\nALPACA_ENV_FILE = \".env\"  # private, ignored, contains ALPACA_API_KEY and ALPACA_SECRET_KEY\nALPACA_LICENSE_NOTE = 'User-authorized private historical SIP research with account credentials. Keep bars, price-bearing predictions and derived datasets private. No live trading.'\nDATA_PATH = \"\"  # for upload: local CSV/Parquet file or bars-only directory\nMETADATA_PATH = \"\"  # for upload: provider/provenance JSON\nEVENT_PATH = \"\"  # optional official FOMC/CPI calendar CSV\nINPUT_READY = False\nEXECUTION_READY = False\n",
+    "run": "outputs\\workstation_study_pilot",
+    "status": "failed",
+    "executed": "outputs\\notebooks\\20261229T114858901535Z_pilot\\executed.ipynb",
+    "source_hash": "942b1180ba9d3302d93f7743eacfdaee17bf9b8d373dbf4fa398e1ab5c26a3cd",
+    "elapsed_seconds": 6.728366799972719,
+    "updated_utc": "2026-12-29T11:49:05.664417+00:00",
+    "last_cell": 3,
+    "failure_type": "CellExecutionError",
+    "executed_sha256": "48f7be82359e9b9f1fa08e12103201a43acc81afc79937f430778bf9619549cf",
+    "error": "FileNotFoundError",
+    "message": "Create the private .env file described in plan.md and set ALPACA_ENV_FILE.",
+    "data_acquired": false,
+    "peak_gpu_bytes": null
+  }
+]

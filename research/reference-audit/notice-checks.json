@@ -1,0 +1,621 @@
+{
+  "friday2025": {
+    "doi": "10.1109/access.2025.3589063",
+    "resolver": "302 https://ieeexplore.ieee.org/document/11080418/",
+    "update-to": [],
+    "updated-by": [],
+    "relation": {},
+    "crossmark": false,
+    "is_retracted": false,
+    "id": "https://openalex.org/W4412444713",
+    "title": "A Multi-Modal Approach Using a Hybrid Vision Transformer and Temporal Fusion Transformer Model for Stock Price Movement Classification",
+    "publication_year": 2025
+  },
+  "finmnas2025": {
+    "doi": "10.1016/j.asoc.2025.113581",
+    "resolver": "302 https://linkinghub.elsevier.com/retrieve/pii/S1568494625008920",
+    "update-to": [],
+    "updated-by": [],
+    "relation": {},
+    "crossmark": false,
+    "is_retracted": false,
+    "id": "https://openalex.org/W4413271731",
+    "title": "Hierarchical multi-modal fusion architecture search for stock market forecasting",
+    "publication_year": 2025
+  },
+  "byun2026": {
+    "doi": "10.1016/j.frl.2026.109585",
+    "resolver": "302 https://linkinghub.elsevier.com/retrieve/pii/S1544612326001169",
+    "update-to": [],
+    "updated-by": [],
+    "relation": {
+      "has-preprint": [
+        {
+          "id-type": "doi",
+          "id": "10.2139/ssrn.5407028",
+          "asserted-by": "object"
+        }
+      ]
+    },
+    "crossmark": false,
+    "is_retracted": false,
+    "id": "https://openalex.org/W7126064950",
+    "title": "From vision to value: Stock chart image-driven factors and their pricing power",
+    "publication_year": 2026
+  },
+  "jiang2023": {
+    "doi": "10.1111/jofi.13268",
+    "resolver": "302 https://onlinelibrary.wiley.com/doi/10.1111/jofi.13268",
+    "update-to": [],
+    "updated-by": [],
+    "relation": {},
+    "crossmark": false,
+    "is_retracted": false,
+    "id": "https://openalex.org/W4385492579",
+    "title": "(Re‐)Imag(in)ing Price Trends",
+    "publication_year": 2023
+  },
+  "lim2021": {
+    "doi": "10.1016/j.ijforecast.2021.03.012",
+    "resolver": "302 https://linkinghub.elsevier.com/retrieve/pii/S0169207021000637",
+    "update-to": [],
+    "updated-by": [],
+    "relation": {},
+    "crossmark": false,
+    "is_retracted": false,
+    "id": "https://openalex.org/W2996331899",
+    "title": "Temporal Fusion Transformers for interpretable multi-horizon time series forecasting",
+    "publication_year": 2021
+  },
+  "gu2020": {
+    "doi": "10.1093/rfs/hhaa009",
+    "resolver": "302 https://academic.oup.com/rfs/article/33/5/2223/5758276",
+    "update-to": [],
+    "updated-by": [],
+    "relation": {},
+    "crossmark": false,
+    "is_retracted": false,
+    "id": "https://openalex.org/W4205539948",
+    "title": "Empirical Asset Pricing via Machine Learning",
+    "publication_year": 2020
+  },
+  "jin2021": {
+    "doi": "10.1371/journal.pone.0253121",
+    "resolver": "302 https://dx.plos.org/10.1371/journal.pone.0253121",
+    "update-to": [],
+    "updated-by": [],
+    "relation": {
+      "has-part": [
+        {
+          "id-type": "doi",
+          "id": "https://doi.org/10.1371/journal.pone.0253121.g001",
+          "asserted-by": "subject"
+        },
+        {
+          "id-type": "doi",
+          "id": "https://doi.org/10.1371/journal.pone.0253121.g002",
+          "asserted-by": "subject"
+        },
+        {
+          "id-type": "doi",
+          "id": "https://doi.org/10.1371/journal.pone.0253121.g003",
+          "asserted-by": "subject"
+        },
+        {
+          "id-type": "doi",
+          "id": "https://doi.org/10.1371/journal.pone.0253121.g004",
+          "asserted-by": "subject"
+        },
+        {
+          "id-type": "doi",
+          "id": "https://doi.org/10.1371/journal.pone.0253121.g005",
+          "asserted-by": "subject"
+        },
+        {
+          "id-type": "doi",
+          "id": "https://doi.org/10.1371/journal.pone.0253121.t001",
+          "asserted-by": "subject"
+        },
+        {
+          "id-type": "doi",
+          "id": "https://doi.org/10.1371/journal.pone.0253121.t002",
+          "asserted-by": "subject"
+        },
+        {
+          "id-type": "doi",
+          "id": "https://doi.org/10.1371/journal.pone.0253121.t003",
+          "asserted-by": "subject"
+        },
+        {
+          "id-type": "doi",
+          "id": "https://doi.org/10.1371/journal.pone.0253121.t004",
+          "asserted-by": "subject"
+        },
+        {
+          "id-type": "doi",
+          "id": "https://doi.org/10.1371/journal.pone.0253121.t005",
+          "asserted-by": "subject"
+        },
+        {
+          "id-type": "doi",
+          "id": "https://doi.org/10.1371/journal.pone.0253121.t006",
+          "asserted-by": "subject"
+        },
+        {
+          "id-type": "doi",
+          "id": "https://doi.org/10.1371/journal.pone.0253121.t007",
+          "asserted-by": "subject"
+        },
+        {
+          "id-type": "doi",
+          "id": "https://doi.org/10.1371/journal.pone.0253121.t008",
+          "asserted-by": "subject"
+        },
+        {
+          "id-type": "doi",
+          "id": "https://doi.org/10.1371/journal.pone.0253121.s001",
+          "asserted-by": "subject"
+        },
+        {
+          "id-type": "doi",
+          "id": "https://doi.org/10.1371/journal.pone.0253121.s002",
+          "asserted-by": "subject"
+        },
+        {
+          "id-type": "doi",
+          "id": "https://doi.org/10.1371/journal.pone.0253121.s003",
+          "asserted-by": "subject"
+        },
+        {
+          "id-type": "doi",
+          "id": "https://doi.org/10.1371/journal.pone.0253121.r001",
+          "asserted-by": "subject"
+        },
+        {
+          "id-type": "doi",
+          "id": "https://doi.org/10.1371/journal.pone.0253121.r002",
+          "asserted-by": "subject"
+        },
+        {
+          "id-type": "doi",
+          "id": "https://doi.org/10.1371/journal.pone.0253121.r003",
+          "asserted-by": "subject"
+        },
+        {
+          "id-type": "doi",
+          "id": "https://doi.org/10.1371/journal.pone.0253121.r004",
+          "asserted-by": "subject"
+        },
+        {
+          "id-type": "doi",
+          "id": "https://doi.org/10.1371/journal.pone.0253121.r005",
+          "asserted-by": "subject"
+        },
+        {
+          "id-type": "doi",
+          "id": "https://doi.org/10.1371/journal.pone.0253121.r006",
+          "asserted-by": "subject"
+        },
+        {
+          "id-type": "doi",
+          "id": "https://doi.org/10.1371/journal.pone.0253121.r007",
+          "asserted-by": "subject"
+        },
+        {
+          "id-type": "doi",
+          "id": "https://doi.org/10.1371/journal.pone.0253121.r008",
+          "asserted-by": "subject"
+        }
+      ]
+    },
+    "crossmark": false,
+    "is_retracted": false,
+    "id": "https://openalex.org/W3174007877",
+    "title": "Impact of chart image characteristics on stock price prediction with a convolutional neural network",
+    "publication_year": 2021
+  },
+  "tic": {
+    "doi": "10.1371/journal.pone.0333379",
+    "resolver": "302 https://dx.plos.org/10.1371/journal.pone.0333379",
+    "update-to": [],
+    "updated-by": [],
+    "relation": {},
+    "crossmark": false,
+    "is_retracted": false,
+    "id": "https://openalex.org/W4414990320",
+    "title": "TIC-FusionNet: A multimodal deep learning framework with temporal decomposition and attention-based fusion for time series forecasting",
+    "publication_year": 2025
+  },
+  "spp": {
+    "doi": "10.1109/access.2025.3593851",
+    "resolver": "302 https://ieeexplore.ieee.org/document/11104243/",
+    "update-to": [],
+    "updated-by": [],
+    "relation": {},
+    "crossmark": false,
+    "is_retracted": false,
+    "id": "https://openalex.org/W4412747877",
+    "title": "SPPMFN: Efficient Multimodal Financial Time-Series Prediction Network With Self-Supervised Learning",
+    "publication_year": 2025
+  },
+  "dt": {
+    "doi": "10.1109/access.2026.3693953",
+    "resolver": "302 https://ieeexplore.ieee.org/document/11520801/",
+    "update-to": [],
+    "updated-by": [],
+    "relation": {},
+    "crossmark": false,
+    "is_retracted": false,
+    "id": "https://openalex.org/W7161298574",
+    "title": "DTMF-Net: Diagnostics-Guided Temporal Multimodal Fusion Network for Financial Forecasting",
+    "publication_year": 2026
+  },
+  "lin": {
+    "doi": "10.1002/for.70099",
+    "resolver": "302 https://onlinelibrary.wiley.com/doi/10.1002/for.70099",
+    "update-to": [],
+    "updated-by": [],
+    "relation": {},
+    "crossmark": false,
+    "is_retracted": false,
+    "id": "https://openalex.org/W7118842360",
+    "title": "Image‐Based Deep Learning Models for Stock Predictions: Combining Line, Candlestick, and Bar Charts",
+    "publication_year": 2026
+  },
+  "crep": {
+    "doi": "10.1016/j.patrec.2026.09.030",
+    "resolver": "302 https://linkinghub.elsevier.com/retrieve/pii/S0167865526003478",
+    "update-to": [],
+    "updated-by": [],
+    "relation": {},
+    "crossmark": false,
+    "is_retracted": false,
+    "id": "https://openalex.org/W7214063237",
+    "title": "Multimodal fusion of candlestick visuals and sector-level relational trends for stock price prediction",
+    "publication_year": 2026
+  },
+  "survey": {
+    "doi": "10.1016/j.patcog.2026.114384",
+    "resolver": "302 https://linkinghub.elsevier.com/retrieve/pii/S003132032601349X",
+    "update-to": [],
+    "updated-by": [],
+    "relation": {},
+    "crossmark": false,
+    "is_retracted": false,
+    "id": "https://openalex.org/W7167235375",
+    "title": "Multi-modal fusion approaches for stock market prediction: A comprehensive survey",
+    "publication_year": 2026
+  },
+  "review": {
+    "doi": "10.1016/j.inffus.2026.104249",
+    "resolver": "302 https://linkinghub.elsevier.com/retrieve/pii/S1566253526001284",
+    "update-to": [],
+    "updated-by": [],
+    "relation": {},
+    "crossmark": false,
+    "is_retracted": false,
+    "id": "https://openalex.org/W7131224898",
+    "title": "Learning across modalities: a systematic survey of multimodal models for financial analysis",
+    "publication_year": 2026
+  },
+  "trend": {
+    "doi": "10.12913/22998624/208472",
+    "resolver": "302 https://www.astrj.com/Image-based-time-series-trend-classification-using-deep-learning-A-candlestick-chart,208472,0,2.html",
+    "update-to": [],
+    "updated-by": [],
+    "relation": {},
+    "crossmark": false,
+    "is_retracted": false,
+    "id": "https://openalex.org/W7083675046",
+    "title": "Image-based time series trend classification using deep learning: A candlestick chart approach",
+    "publication_year": 2025
+  },
+  "intra": {
+    "doi": "10.1016/j.jbef.2021.100557",
+    "resolver": "302 https://linkinghub.elsevier.com/retrieve/pii/S2214635021001015",
+    "update-to": [],
+    "updated-by": [],
+    "relation": {},
+    "crossmark": false,
+    "is_retracted": false,
+    "id": "https://openalex.org/W3193324065",
+    "title": "Intraday time-series momentum and investor trading behavior",
+    "publication_year": 2021
+  },
+  "intraML": {
+    "doi": "10.1093/jjfinec/nbab007",
+    "resolver": "302 https://academic.oup.com/jfec/article/21/2/485/6400345",
+    "update-to": [],
+    "updated-by": [],
+    "relation": {},
+    "crossmark": false,
+    "is_retracted": false,
+    "id": "https://openalex.org/W3206747317",
+    "title": "Intraday Market Predictability: A Machine Learning Approach",
+    "publication_year": 2021
+  },
+  "intrac": {
+    "doi": "10.1007/s10614-025-10887-3",
+    "resolver": "302 https://link.springer.com/10.1007/s10614-025-10887-3",
+    "update-to": [],
+    "updated-by": [],
+    "relation": {},
+    "crossmark": false,
+    "is_retracted": false,
+    "id": "https://openalex.org/W4407613466",
+    "title": "Using CNN to Model Stock Prices",
+    "publication_year": 2025
+  },
+  "intraj": {
+    "doi": "10.1080/15427560.2025.2538879",
+    "resolver": "302 https://www.tandfonline.com/doi/full/10.1080/15427560.2025.2538879",
+    "update-to": [],
+    "updated-by": [],
+    "relation": {},
+    "crossmark": false,
+    "is_retracted": false,
+    "id": "https://openalex.org/W4412802318",
+    "title": "Intraday Stock Prediction Using Sentiment Analysis: Evidence from Dividend Announcements",
+    "publication_year": 2025
+  },
+  "korea": {
+    "doi": "10.1016/j.ribaf.2025.103231",
+    "resolver": "302 https://linkinghub.elsevier.com/retrieve/pii/S0275531925004878",
+    "update-to": [],
+    "updated-by": [],
+    "relation": {},
+    "crossmark": false,
+    "is_retracted": false,
+    "id": "https://openalex.org/W4416828689",
+    "title": "Forecasting returns using image-based convolutional neural networks: Evidence from Korea",
+    "publication_year": 2025
+  },
+  "suffice": {
+    "doi": "10.1016/j.iref.2026.106009",
+    "resolver": "302 https://linkinghub.elsevier.com/retrieve/pii/S1059056026011238",
+    "update-to": [],
+    "updated-by": [],
+    "relation": {},
+    "crossmark": false,
+    "is_retracted": false,
+    "id": "https://openalex.org/W7225091180",
+    "title": "Do candlestick charts suffice? The incremental economic value of technical indicators in stock return prediction",
+    "publication_year": 2026
+  },
+  "pattern": {
+    "doi": "10.1186/s40854-020-00187-0",
+    "resolver": "302 https://jfin-swufe.springeropen.com/articles/10.1186/s40854-020-00187-0",
+    "update-to": [],
+    "updated-by": [],
+    "relation": {},
+    "crossmark": false,
+    "is_retracted": false,
+    "id": "https://openalex.org/W3032979685",
+    "title": "Encoding candlesticks as images for pattern classification using convolutional neural networks",
+    "publication_year": 2020
+  },
+  "candle": {
+    "doi": "10.1109/access.2021.3096825",
+    "resolver": "302 https://ieeexplore.ieee.org/document/9481924/",
+    "update-to": [],
+    "updated-by": [],
+    "relation": {},
+    "crossmark": false,
+    "is_retracted": false,
+    "id": "https://openalex.org/W3184795752",
+    "title": "Stock Trend Prediction Using Candlestick Charting and Ensemble Machine Learning Techniques With a Novelty Feature Engineering Scheme",
+    "publication_year": 2021
+  },
+  "plos": {
+    "doi": "10.1371/journal.pone.0252404",
+    "resolver": "302 https://dx.plos.org/10.1371/journal.pone.0252404",
+    "update-to": [],
+    "updated-by": [],
+    "relation": {},
+    "crossmark": false,
+    "is_retracted": false,
+    "id": "https://openalex.org/W3174869146",
+    "title": "DPP: Deep predictor for price movement from candlestick charts",
+    "publication_year": 2021
+  },
+  "japan": {
+    "doi": "10.7717/peerj-cs.2719",
+    "resolver": "302 https://peerj.com/articles/cs-2719",
+    "update-to": [],
+    "updated-by": [],
+    "relation": {},
+    "crossmark": false,
+    "is_retracted": false,
+    "id": "https://openalex.org/W4408002391",
+    "title": "Enhancing market trend prediction using convolutional neural networks on Japanese candlestick patterns",
+    "publication_year": 2025
+  },
+  "matcha": {
+    "doi": "10.18653/v1/2023.acl-long.714",
+    "resolver": "302 https://aclanthology.org/2023.acl-long.714",
+    "update-to": [],
+    "updated-by": [],
+    "relation": {},
+    "crossmark": false,
+    "is_retracted": false,
+    "id": "https://openalex.org/W4385570934",
+    "title": "MatCha: Enhancing Visual Language Pretraining with Math Reasoning and Chart Derendering",
+    "publication_year": 2023
+  },
+  "deplot": {
+    "doi": "10.18653/v1/2023.findings-acl.660",
+    "resolver": "302 https://aclanthology.org/2023.findings-acl.660",
+    "update-to": [],
+    "updated-by": [],
+    "relation": {},
+    "crossmark": false,
+    "is_retracted": false,
+    "id": "https://openalex.org/W4385565485",
+    "title": "DePlot: One-shot visual language reasoning by plot-to-table translation",
+    "publication_year": 2023
+  },
+  "reader": {
+    "doi": "10.1109/iccv51070.2023.02029",
+    "resolver": "302 https://ieeexplore.ieee.org/document/10376993/",
+    "update-to": [],
+    "updated-by": [],
+    "relation": {},
+    "crossmark": false,
+    "is_retracted": false,
+    "id": "https://openalex.org/W4390872969",
+    "title": "ChartReader: A Unified Framework for Chart Derendering and Comprehension without Heuristic Rules",
+    "publication_year": 2023
+  },
+  "dynamic": {
+    "doi": "10.1109/cvpr52688.2022.02005",
+    "resolver": "302 https://ieeexplore.ieee.org/document/9878603/",
+    "update-to": [],
+    "updated-by": [],
+    "relation": {},
+    "crossmark": false,
+    "is_retracted": false,
+    "id": "https://openalex.org/W4312946813",
+    "title": "Multimodal Dynamics: Dynamical Fusion for Trustworthy Multimodal Classification",
+    "publication_year": 2022
+  },
+  "trusted": {
+    "doi": "10.1109/tpami.2022.3171983",
+    "resolver": "302 https://ieeexplore.ieee.org/document/9767662/",
+    "update-to": [],
+    "updated-by": [],
+    "relation": {
+      "has-part": [
+        {
+          "id-type": "doi",
+          "id": "https://doi.org/10.1109/tpami.2022.3171983/mm1",
+          "asserted-by": "subject"
+        }
+      ]
+    },
+    "crossmark": false,
+    "is_retracted": false,
+    "id": "https://openalex.org/W4224926219",
+    "title": "Trusted Multi-View Classification With Dynamic Evidential Fusion",
+    "publication_year": 2022
+  },
+  "conflict": {
+    "doi": "10.1609/aaai.v38i14.29546",
+    "resolver": "302 https://ojs.aaai.org/index.php/AAAI/article/view/29546",
+    "update-to": [],
+    "updated-by": [],
+    "relation": {},
+    "crossmark": false,
+    "is_retracted": false,
+    "id": "https://openalex.org/W4393156830",
+    "title": "Reliable Conflictive Multi-View Learning",
+    "publication_year": 2024
+  },
+  "forecast": {
+    "doi": "10.1007/s10618-022-00894-5",
+    "resolver": "302 https://link.springer.com/10.1007/s10618-022-00894-5",
+    "update-to": [],
+    "updated-by": [],
+    "relation": {},
+    "crossmark": false,
+    "is_retracted": false,
+    "id": "https://openalex.org/W4311129667",
+    "title": "Forecast evaluation for data scientists: common pitfalls and best practices",
+    "publication_year": 2022
+  },
+  "perf": {
+    "doi": "10.1007/s10994-020-05910-7",
+    "resolver": "302 https://link.springer.com/10.1007/s10994-020-05910-7",
+    "update-to": [],
+    "updated-by": [],
+    "relation": {},
+    "crossmark": false,
+    "is_retracted": false,
+    "id": "https://openalex.org/W2947014533",
+    "title": "Evaluating time series forecasting models: an empirical study on performance estimation methods",
+    "publication_year": 2020
+  },
+  "gaf": {
+    "doi": "10.1007/s10791-026-10229-3",
+    "resolver": "302 https://link.springer.com/10.1007/s10791-026-10229-3",
+    "update-to": [],
+    "updated-by": [],
+    "relation": {},
+    "crossmark": false,
+    "is_retracted": false,
+    "id": "https://openalex.org/W7163881483",
+    "title": "Stock price prediction based on GAF and enhanced dual-branch CNN model",
+    "publication_year": 2026
+  },
+  "dual": {
+    "doi": "10.1016/j.eswa.2025.130028",
+    "resolver": "302 https://linkinghub.elsevier.com/retrieve/pii/S0957417425036449",
+    "update-to": [],
+    "updated-by": [],
+    "relation": {},
+    "crossmark": false,
+    "is_retracted": false,
+    "id": "https://openalex.org/W7092211395",
+    "title": "Stock price trend forecasting based on multi-channel complementary network with CEEMDAN decomposition and transformer residual prediction",
+    "publication_year": 2025
+  },
+  "candles": {
+    "doi": "10.3390/electronics13040771",
+    "resolver": "302 https://www.mdpi.com/2079-9292/13/4/771",
+    "update-to": [],
+    "updated-by": [],
+    "relation": {},
+    "crossmark": false,
+    "is_retracted": false,
+    "id": "https://openalex.org/W4391881949",
+    "title": "Stock Price Prediction Using Candlestick Patterns and Sparrow Search Algorithm",
+    "publication_year": 2024
+  },
+  "gates": {
+    "doi": "10.1109/tcsvt.2026.3727902",
+    "resolver": "302 https://ieeexplore.ieee.org/document/11667659/",
+    "update-to": [],
+    "updated-by": [],
+    "relation": {},
+    "crossmark": false,
+    "is_retracted": false,
+    "id": "https://openalex.org/W7204253530",
+    "title": "Data-and-Model Uncertainty-Aware Multimodal Dynamic Fusion",
+    "publication_year": 2026
+  },
+  "temp": {
+    "doi": "10.1007/s10994-023-06336-7",
+    "resolver": "302 https://link.springer.com/10.1007/s10994-023-06336-7",
+    "update-to": [],
+    "updated-by": [],
+    "relation": {},
+    "crossmark": false,
+    "is_retracted": false,
+    "id": "https://openalex.org/W4376891107",
+    "title": "Classifier calibration: a survey on how to assess and improve predicted class probabilities",
+    "publication_year": 2023
+  },
+  "leak": {
+    "doi": "10.1016/j.patter.2023.100804",
+    "resolver": "302 https://linkinghub.elsevier.com/retrieve/pii/S2666389923001599",
+    "update-to": [],
+    "updated-by": [],
+    "relation": {},
+    "crossmark": false,
+    "is_retracted": false,
+    "id": "https://openalex.org/W4385576721",
+    "title": "Leakage and the reproducibility crisis in machine-learning-based science",
+    "publication_year": 2023
+  },
+  "zhou": {
+    "doi": "10.1145/3858063.3858809",
+    "resolver": "302 https://dl.acm.org/doi/10.1145/3858063.3858809",
+    "update-to": [],
+    "updated-by": [],
+    "relation": {},
+    "crossmark": false,
+    "is_retracted": false,
+    "id": "https://openalex.org/W7226011323",
+    "title": "Same Market, Different Pixels: Can Invariance Training Repair Financial Vision Models?",
+    "publication_year": 2026
+  }
+}

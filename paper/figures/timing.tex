@@ -1,0 +1,16 @@
+\begin{tikzpicture}[vmi]
+\foreach \x/\name in {0/t,13/t+1,26/t+2,39/t+3,52/t+4,65/t+5}{
+ \ifnum\x=0 \def\bg{vmiInk!10}\else\ifnum\x=13 \def\bg{vmiRust!14}\else \def\bg{vmiSea!13}\fi\fi
+ \draw[fill=\bg,draw=white] (\x,0) rectangle ++(13,7);
+ \node at (\x+6.5,3.5) {$\name$};}
+\draw[pathline] (13,13) -- (13,7);
+\draw[pathline] (26,13) -- (26,7);
+\draw[pathline] (78,13) -- (78,7);
+\node[anchor=south east,inner sep=0] at (14,14) {\textbf{Issue}};
+\node[anchor=south west,inner sep=0] at (23,14) {\textbf{Enter} $O_{t+2}$};
+\node[anchor=south east,inner sep=0] at (78,14) {\textbf{Exit} $C_{t+5}$};
+\draw[vmiRust] (13,-1)--(13,-2.5)--(26,-2.5)--(26,-1);
+\draw[vmiSea] (27,-1)--(27,-2.5)--(78,-2.5)--(78,-1);
+\node[text=vmiRust] at (17,-6) {15 min delay};
+\node[text=vmiSea] at (52.5,-6) {60 min holding interval};
+\end{tikzpicture}

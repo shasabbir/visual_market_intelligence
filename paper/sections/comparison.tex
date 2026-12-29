@@ -1,0 +1,22 @@
+\begin{table*}[t]
+\caption{Selected studies by task and validation design. The last column gives our reading of the open question for VMI. No row is a controlled rerun.}\label{tab:related}
+\centering\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.12}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1\textwidth}}
+\begin{tabular}{@{}P{.121}P{.146}P{.149}P{.165}P{.164}P{.175}@{}}
+\toprule
+Study & Target and horizon & Inputs & Fusion or prediction & Validation design & Open question for VMI\\
+\midrule
+Jin and Kwon \cite{jin2021} & Positive return vs.\ other, 1 or 5 days & KOSPI closing prices in 30-day charts & CNN per chart design, no numerical branch & Tenfold cross-validation on chart samples & Can a style change be detected within a single forecast?\\\addlinespace[4pt]
+Hung and Chen \cite{plos} & Next close above a 20-day band vs.\ otherwise & Taiwan index futures and Nikkei 225 subcharts & CNN autoencoder features passed to a gated recurrent unit & Expanding years, later validation and test sets$^{a}$ & Can a decoder regulate fusion at inference?\\\addlinespace[4pt]
+Jiang et al.~\cite{jiang2023} & Return sign over a week, month or quarter & OHLC, volume and moving average in one chart & CNN on joint image, no separate numerical stream & Random 70/30 fit/validation in 1993--2000, test 2001--19 & What remains after giving geometry to a numerical model?\\\addlinespace[4pt]
+Friday et al.~\cite{friday2025} & Movement class at 1, 3, 7 or 10 days & Eight indices, price history, candles and gradients & Concatenation of historical, ViT and HOG features with TFT & Time-series cross-validation across the index tasks & When should visual features receive less weight?\\\addlinespace[4pt]
+Li et al.~\cite{spp} & Next-day direction in the portfolio example & Series and stacked GAF images for CSI100E and CSI300E & Masked pretraining and Transformer fusion & Train 2010--16, validate 2016--17, test 2017--18, January cutoffs & Does decoding observed prices help after training?\\\addlinespace[4pt]
+Chen and Fan \cite{tic} & Five-day log return & Numerical series and candles for six stocks & Sigmoid gate on the two final embeddings & Chronological 70/10/20 by stock & Should observed price error bound each candle's weight?\\\addlinespace[4pt]
+Ramasamy et al.~\cite{dt} & Next-day return and direction & Daily prices and aligned news for ten stocks & Feature-wise gate using event diagnostics & Forward 70/15/15 split & What diagnostic fits two views of one source?\\\addlinespace[4pt]
+Zhou \cite{zhou} & Next-week realized volatility & Paired charts of 20 days for 37 ETFs & Image models with invariance training and separate numerical controls & January--July 2026 held out in time & Does price disagreement help beyond consistency training?\\
+\bottomrule
+\end{tabular}\par\smallskip
+\parbox{\textwidth}{\raggedright\scriptsize Ratios give training, validation and test percentages in that order. $^{a}$Hung and Chen also describe averaging five sampled sets. Their positive class requires a close above the 20-day mean plus one standard deviation.}
+\end{table*}

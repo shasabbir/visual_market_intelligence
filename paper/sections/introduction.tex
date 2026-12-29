@@ -1,0 +1,16 @@
+\section{Introduction}
+\PARstart{A}{t} 10:00 a.m., a forecaster has just observed the close of the 9:45--10:00 bar. Suppose it must classify the price move from 10:15 to 11:15. The open, high, low, close, and volume (OHLCV) of each completed bar can enter the model as numbers. They can also be drawn as candles whose bodies join the open and close and whose wicks extend to the high and low. A narrow wick may disappear when the chart is reduced to pixels. A change of background can alter contrast. Neither operation changes the realized price path.
+
+This distinction matters when numerical and visual features share a source. A chart can make relative shapes easier for a convolutional network to learn, even though it adds no observations. It can also obscure a small price change that survives in the numerical sequence. Chart-based return prediction \cite{jiang2023} and tests of sensitivity to chart appearance \cite{jin2021,zhou} raise a practical question. When both representations are available, how much influence should the model give the chart at each historical position?
+
+An example from Friday et al.~\cite{friday2025} illustrates why the answer warrants a controlled comparison. For the Bombay Stock Exchange (BSE) index, their Table~3 uses a ten-day window and a one-day horizon. They report 95.45\% accuracy with historical data alone and 92.71\% with the two visual inputs added. This single comparison neither identifies the cause of the difference nor predicts what will happen on intraday data. It does show why an evaluation of fusion must retain a strong numerical alternative.
+
+We propose Visual Market Intelligence (VMI) to examine two distinct failure modes. If both renderings lead a decoder to misread the same high, their agreement conceals an error. If only one rendering obscures the wick, the two estimates diverge. Both checks are possible at forecast time because the historical prices are known. The harder question is whether either check helps forecast a return. A model can read every candle correctly yet learn nothing useful about the next hour.
+
+\subsection{Contributions}
+\begin{itemize}
+\item We specify a model for paired charts and numerical inputs that keeps one token per candle. Its image decoder estimates historical prices before numerical features enter cross-attention.
+\item We combine the discrepancy from observed historical prices and the discrepancy between renderings in a per-candle gate. Both quantities limit the visual weight and enter its learned component at inference.
+\item We define a chronological test that separates the contribution of these checks from candle geometry, model size, and access to a second view. Separate style and instrument tests probe where any effect persists.
+\end{itemize}
+The proposed distinction concerns the joint use of the two diagnostics. Its novelty remains provisional, and its predictive value is an open empirical question.

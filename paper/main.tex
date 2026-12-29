@@ -1,0 +1,43 @@
+\documentclass[nolineno]{ieeeaccess}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{textcomp}
+\usepackage{url}
+\usepackage[hidelinks,bookmarks=false]{hyperref}
+\newcommand{\pending}{\textit{Pending experiment}}
+\newcommand{\R}{\mathbb{R}}
+\begin{document}
+\vol{unassigned}
+\year{2026}
+\history{Research draft, 29 December 2026. Market evaluation pending.}
+\doi{Unassigned}
+\title{Visual Market Intelligence: Price-Grounded Fusion for Intraday Market Prediction}
+\author{\uppercase{Author details pending}}
+\address[1]{Affiliation and contact details to be supplied by the authors.}
+\tfootnote{The implementation checks use synthetic data. Author information and declarations remain provisional.}
+\markboth{Visual Market Intelligence}{Visual Market Intelligence}
+\corresp{Corresponding author details pending.}
+\begin{abstract}
+A candlestick chart displays prices that a numerical forecasting model can already observe. Redrawing the same prices can nevertheless change an image model's prediction. We ask whether a forecaster should limit the influence of chart features when they fail to preserve the prices they depict. Visual Market Intelligence (VMI) predicts down, flat, or up movement over a one-hour holding period after a fifteen-minute delay. A numerical Transformer processes 64 completed bars. A shared visual encoder reads two renderings of the same window, and local cross-attention aligns visual features with numerical candle positions. Before fusion, a decoder estimates each historical open, high, low, and close from each image alone. Two quantities constrain the visual weight at inference. Reconstruction error measures departure from the observed prices, while disagreement measures how much the estimates change across chart styles. Two renderings can agree on an incorrect estimate, and even exact reconstruction need not predict the next return. The evaluation therefore compares VMI with numerical models given explicit candle geometry, a wider numerical model, and conventional fusion using both renderings. The protocol separates model selection, calibration, and policy choice in time and reserves 2025 for evaluation on ten exchange-traded funds and ten unseen stocks. The primary endpoint is the paired difference in F1 scores averaged across classes and then across seeds. The full evaluation is pending.
+\end{abstract}
+\begin{keywords}
+Candlestick charts, financial time series, intraday forecasting, multimodal learning, price reconstruction.
+\end{keywords}
+\titlepgskip=-15pt
+\maketitle
+\input{sections/introduction}
+\input{sections/related}
+\input{sections/task}
+\input{sections/methodology}
+\input{sections/verification}
+% \input{sections/experiments}
+% \input{sections/results}
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+% \section*{Author biographies}
+% Author-approved biographies remain pending.
+\EOD
+\end{document}

@@ -1,0 +1,43 @@
+\section{Task Formulation}
+Our unit of prediction is an instrument at one completed bar. We score every eligible origin, then subsample origins only for the economic simulation.
+\subsection{Forecast Origin and Outcome}
+For one instrument, index regular-session 15-minute bars by $t$ and denote their open, high, low, close and volume by $(O_t,H_t,L_t,C_t,U_t)$. A timestamp marks the start of a bar. The forecast becomes available only at its end. Let $X_t\in\R^{64\times16}$ be the standardized feature window ending at $t$, and $I_t^{(0)},I_t^{(1)}$ its two charts, computed before standardization. We seek a probability vector over the ordered classes down, flat and up. The response is
+\begin{equation}
+ R_t=\log\frac{C_{t+5}}{O_{t+2}},\qquad
+ y_t=\begin{cases}
+ 0 & R_t<-0.001,\\
+ 1 & |R_t|\leq 0.001,\\
+ 2 & R_t>0.001 .
+ \end{cases}
+ \label{eq:label}
+\end{equation}
+The neutral band includes both endpoints and applies to the log return before costs. Fig.~\ref{fig:timing} shows why a five-bar look-ahead yields a four-bar holding period. The full intervening bar separates issuance from the entry open. Future prices serve only to define outcomes and simulated returns.
+
+\begin{figure}[t]
+\centering\includegraphics[width=.96\columnwidth]{figures/timing.pdf}
+\caption{Timing for one eligible forecast. Bar $t$ is the last input. All five following bars must be present in the same session as $t$.}\label{fig:timing}
+\end{figure}
+
+\subsection{Population and Time Boundaries}
+The primary instruments are SPY, QQQ, IWM, DIA, XLK, XLF, XLE, XLV, XLI and XLP. The transfer test uses AAPL, MSFT, AMZN, JPM, XOM, JNJ, PG, KO, CAT and WMT only in 2025. These fixed lists distinguish unseen symbols from unseen dates. Shared market exposure limits any inference about independent markets.
+
+The intended source is consolidated US Securities Information Processor (SIP) data. The Alpaca route requests split-adjusted 15-minute bars with an as-of date of December 31, 2025. Local CSV or Parquet input requires documented SIP provenance, bar-start times with a UTC offset, and a consistent raw or split-adjusted policy. The selected route, adjustment and extraction date must accompany the run. Historical revisions preclude a claim to reproduce the live feed as originally seen.
+
+We align each symbol to the New York Stock Exchange regular-session calendar, including early closes and daylight saving changes. Duplicate keys, invalid price ordering and off-grid intraday times fail validation. A missing scheduled bar starts a new segment. Scheduled overnight closures do not interrupt feature histories, but the label cannot span sessions. Eligibility requires the full historical dependency interval and all five future bars inside one partition and segment. Overlapping forecasts remain in the classification sample.
+
+\begin{table}[t]
+\caption{Chronological roles for test year $Y$. Each boundary starts an independent feature history.}\label{tab:roles}
+\centering\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+Role & General rule & Locked study\\
+\midrule
+Fit scaler and weights & 2018 to $Y-2$ & 2018--2023\\
+Select models & Jan.--Apr.\ of $Y-1$ & Jan.--Apr.\ 2024\\
+Calibrate & May--Aug.\ of $Y-1$ & May--Aug.\ 2024\\
+Choose policy & Sep.--Dec.\ of $Y-1$ & Sep.--Dec.\ 2024\\
+Evaluate & Year $Y$ & 2025\\
+\bottomrule
+\end{tabular}
+\end{table}
+We apply Table~\ref{tab:roles} to 2022, 2023 and 2024 as historical checks and to 2025 as the final study. The historical checks reuse parts of the development period. We keep them separate from the locked comparison. All fitting and selection use primary ETFs only. The split manifests retain instrument, issue and availability times, earliest input dependency, label end and class so that boundary exclusions and paired sample keys can be checked.

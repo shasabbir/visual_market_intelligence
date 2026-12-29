@@ -1,0 +1,61 @@
+\subsection{Optimization and Frozen Choices}
+The local workflow uses {\fontseries{m}\ttfamily vmi\_local.ipynb} with the adjacent {\fontseries{m}\ttfamily vmi} package. For each neural model we cross learning rates $\{10^{-4},3\times10^{-4}\}$ with dropout $\{0.1,0.2\}$ at seed 17. AdamW uses weight decay $10^{-4}$ and a cosine schedule over 20 epochs, stepped after each epoch. We shuffle training examples and accumulate microbatches of 32 to 128 examples per update, weighting the final partial group by its actual size. We clip the unscaled gradient norm at one. Training on CUDA uses automatic mixed precision with dynamic loss scaling initialized at 1,024. Validation and inference use evaluation mode.
+
+After each epoch we score the model on the selection interval in Table~\ref{tab:roles}. We stop after three epochs without strict improvement or after epoch 20 and restore the best checkpoint. The criterion is the mean F1 of all three classes, assigning zero to undefined class scores. The first maximizer wins ties in the grid. The development record fixes model settings, the training scaler, comparator identities and the data and source identifiers. Historical checks fit the main models separately at seed 17. The final stage fits each selected configuration and each VMI control at seeds 17, 42 and 2025. Controls inherit the VMI learning rate and dropout. For each fit, early stopping, calibration and policy choice still use their respective pre-test intervals.
+
+\subsection{Controls for Information, Capacity and Views}
+The numerical family comprises a two-layer long short-term memory network, the numerical Transformer, a wider Transformer and XGBoost on flattened windows. All have the same 16 channels. The wider model minimizes the absolute parameter-count difference over widths divisible by four, from 4 to 512, with a 2\% tolerance. Counting the implemented layers gives 535,758 parameters for VMI and 537,139 at width 176 for this control, including the heads. XGBoost uses 300 boosting rounds, row and column fractions of 0.8, depths $\{3,6\}$ and rates $\{0.03,0.1\}$. A separate baseline always predicts the most common training class.
+
+Image-only controls use the panel CNN without the Transformer and a small ViT trained from scratch with $16\times16$ patches. We concatenate pooled numerical features with either one pooled visual sequence or the mean of two. Other comparators use unrestricted one-view cross-attention, average the probabilities of the numerical Transformer and chart CNN, or adapt Friday et al.~\cite{friday2025}. The adaptation combines variable selection, recurrence, self-attention and gated residual processing with patch features and HOG from a grayscale chart. HOG uses nine orientations, $16\times16$ cells and $2\times2$ blocks of cells. The intraday labels, backbone and initialization differ from the published study. We select one numerical and one conventional fusion comparator by validation macro-F1 before testing.
+
+\begin{table}[t]
+\caption{Fourteen VMI controls. Alternatives within a row are separate configurations.}\label{tab:controls}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.34\columnwidth}>{\raggedright\arraybackslash}p{.62\columnwidth}@{}}
+\toprule
+Intervention & Change relative to VMI\\
+\midrule
+Alignment, context (2) & Remove the attention mask or zero $q_t$ only at the gate.\\
+Gate inputs (3) & Zero $e$, $d$ or both in the exponential and the learned gate. Keep all losses.\\
+Losses (3) & Omit grounding, consistency or both. Retain both gate inputs.\\
+Grounding path (1) & Remove grounding loss and both gate diagnostics. Retain consistency.\\
+Learned factor (1) & Set $g_i=0.5r_i$.\\
+Scale (2) & Set $\tau$ to 0.025 or 0.10.\\
+One view (1) & Encode and decode once, then duplicate the outputs so $d_i=0$.\\
+Pairing (1) & Rotate charts among instruments at the same issue time. Keep original targets. Singletons stay paired.\\
+\bottomrule
+\end{tabular}
+\end{table}
+Table~\ref{tab:controls} separates a learned gate without diagnostics from removing reconstruction training. Dropping the grounding loss alone leaves an untrained decoder supplying the gate, so this is a negative control. The single-view condition also eliminates the consistency penalty up to numerical precision. Its two attention calls can still use different dropout masks during training. Shuffling changes both visual relevance and agreement with the original prices. We must therefore inspect the changed-pair fraction before interpreting this control.
+
+\subsection{Does the Visual Branch Affect the Decision?}
+A small gate can still change a decision close to a class boundary. On the January--April 2024 selection interval we evaluate the selected seed-17 checkpoint twice, once with its learned weights and once with every $g_i=0$. We keep the final layer normalization and classifier fixed. The auxiliary numerical classifier would change the decision rule. With $T=1$, let $p_t$ and $p_t^0$ denote the two probability vectors. We measure
+\begin{equation}
+ D_t=\tfrac12\sum_{j=0}^{2}|p_{tj}-p_{tj}^0|,\qquad
+ \bar g_t=\tfrac1{64}\sum_{i=0}^{63}g_i .
+\end{equation}
+We report mean $D_t$, the fraction of changed classes and differences in macro-F1 and log loss (learned minus zero). We count windows in four bands of $\bar g_t$ with boundaries $0,0.01,0.05,0.15,1$. Each band includes its lower endpoint and the last includes one. On the same windows we score the two-view concatenation model and a separately trained gate without fidelity inputs, using VMI's selected settings for the latter. These comparisons are descriptive because selection used the same labels. They distinguish a change in predictions from an improvement in prediction quality.
+
+\subsection{Inference and Paired Evaluation}
+For each fit we estimate a temperature $T$ by minimizing calibration negative log-likelihood over $\log T\in[-3,3]$. We use $p=\operatorname{softmax}(\ell/T)$, taking log probabilities as logits for XGBoost and the probability ensemble. A positive temperature preserves the predicted class. We evaluate the standard pair and replace it by styles 2 and 3 for the style test, using only style 2 where one view is required. We reuse calibration and policy settings unchanged on both instrument lists and across styles.
+
+For the 2025 ETFs the primary contrast is
+\begin{equation}
+ \Delta_b=\tfrac13\sum_s
+ \big[\operatorname{F1}_{\mathrm{macro}}(s,\mathrm{VMI})
+ -\operatorname{F1}_{\mathrm{macro}}(s,b)\big]
+ \label{eq:delta}
+\end{equation}
+for each selected comparator $b$, summing over the three final seeds $s$. We pool eligible predictions within seed and require identical instrument, timestamp, seed and label keys. For 2,000 bootstrap replicates we sample contiguous five-session blocks with replacement from the ordered evaluation sessions, retaining all instruments and seeds together. We truncate the concatenated blocks to the original number of sessions and recompute (\ref{eq:delta}). The 2.5th and 97.5th percentiles give the interval. The centered two-sided test counts replicates with $|\Delta_b^*-\Delta_b|\geq|\Delta_b|$, adds one and divides by 2,001. We apply Holm adjustment across the two contrasts and repeat with 20-session blocks for sensitivity. We report the three seed scores separately. Resampling sessions conditions on the fitted models and the chosen instruments. It does not estimate uncertainty from retraining or universe selection.
+
+The high-volatility stratum uses issue-time volatility above the 90th percentile of eligible training examples. Secondary measures include classwise scores, accuracy, Matthews correlation, log loss, multiclass Brier score and calibration error in ten equal-width confidence bins. We retain window means of $e_i$, $d_i$ and $g_i$, and count decoded candles whose high falls below either body endpoint or whose low lies above either endpoint. Better reconstruction without better paired prediction would leave the mechanism unsupported. A gain confined to standard palettes or primary ETFs would likewise limit its scope. To compare the cost of one and two views, we time individual neural predictions from window transformation through model output, synchronizing the device and excluding data acquisition. We use five warm-up calls and compute the median and 95th percentile of 30 timed calls.
+
+\subsection{Secondary Decision Rule}
+To avoid overlapping holdings we use zero-based session issue indices $2,6,10,\ldots$ among eligible bars. We go long only if $p_{\mathrm{up}}\geq\theta$ and it strictly exceeds the other two probabilities. Otherwise the allocation stays in cash. We choose $\theta$ from 0.50 to 0.75 in steps of 0.05 by policy-period net return at five basis points per side, requiring trades on at least 20\% of eligible instrument anchors. Ties favor the lower threshold. If none qualifies we abstain. For per-side cost fraction $c$, a trade earns
+\begin{equation}
+ R_{\mathrm{net}}=\frac{C_{t+5}}{O_{t+2}}\frac{1-c}{1+c}-1 .
+ \label{eq:cost}
+\end{equation}
+At each anchor we average over fixed equal instrument allocations, with missing slots in cash, then compound successive returns. Costs of one, five and ten basis points per side are scenarios. This historical backtest assumes entry and exit at bar prices and cannot establish achievable fills or profitability.
+\par

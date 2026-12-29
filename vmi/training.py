@@ -8,9 +8,9 @@ import time
 import importlib.metadata
 import numpy as np
 import torch
-from torch.utils.data import DataLoader
+from .batches import batches
 from .config import digest
-from .models import make_model, objective
+from .models import make_model, objective, VMI
 from .data import FEATURES
 from .evaluation import metrics
 from .artifacts import write_json,atomic_destination,dataset_identity
@@ -36,11 +36,15 @@ def device_batch(batch,device): return {key:value.to(device) for key,value in ba
 
 def predict(model,dataset,cfg,device=None):
     device=device or next(model.parameters()).device
-    loader=DataLoader(dataset,batch_size=cfg.batch_size,shuffle=False,num_workers=cfg.num_workers)
-    model.eval(); logits=[]; diagnostics=[]
+    loader=batches(dataset,cfg,False,device)
+    model.eval(); logits=[]; diagnostics=[]; gate_off=[]
     with torch.no_grad():
         for batch in loader:
-            out=model(device_batch(batch,device)); logits.append(out["logits"].float().cpu().numpy())
+            inputs=device_batch(batch,device)
+            out=model(inputs,intervention=True) if isinstance(model,VMI) else model(inputs)
+            logits.append(out["logits"].float().cpu().numpy())
+            if "gate_off_logits" in out:
+                gate_off.append(out["gate_off_logits"].float().cpu().numpy())
             if "gate" in out:
                 decoded=torch.stack(out["decoded"])
                 violation=((decoded[:,:,:,1]<decoded[:,:,:,0])|(decoded[:,:,:,1]<decoded[:,:,:,3])|
@@ -54,6 +58,9 @@ def predict(model,dataset,cfg,device=None):
         frame["pairing_changed"]=dataset.pairing!=np.arange(len(dataset))
     logits=np.concatenate(logits)
     for k,name in enumerate(["down","flat","up"]): frame[f"logit_{name}"]=logits[:,k]
+    if gate_off:
+        disabled=np.concatenate(gate_off)
+        for k,name in enumerate(["down","flat","up"]): frame[f"gate_off_logit_{name}"]=disabled[:,k]
     if diagnostics:
         diag=np.concatenate(diagnostics)
         for k,name in enumerate(["grounding_mae","render_disagreement","gate_mean","ohlc_violation_rate"]): frame[name]=diag[:,k]
@@ -75,7 +82,7 @@ def train_model(name,train,validation,cfg,seed,folder,identity,max_epochs_this_c
     model=make_model(name,len(FEATURES),cfg,hog_dim).to(device)
     optimizer=torch.optim.AdamW(model.parameters(),lr=cfg.learning_rate,weight_decay=cfg.weight_decay)
     scheduler=torch.optim.lr_scheduler.CosineAnnealingLR(optimizer,T_max=cfg.epochs)
-    amp=torch.amp.GradScaler("cuda",enabled=device.type=="cuda")
+    amp=torch.amp.GradScaler("cuda",enabled=device.type=="cuda",init_scale=1024.)
     best=-1.; start_epoch=0; stale=0; history=[]
     last=folder/"last.pt"; best_path=folder/"best.pt"
     if last.exists():
@@ -89,7 +96,7 @@ def train_model(name,train,validation,cfg,seed,folder,identity,max_epochs_this_c
         best,start_epoch,stale,history=state["best"],state["epoch"]+1,state["stale"],state["history"]
         torch.set_rng_state(state["torch_rng"].cpu()); np.random.set_state(state["numpy_rng"]); random.setstate(state["python_rng"])
         if device.type=="cuda" and state.get("cuda_rng") is not None: torch.cuda.set_rng_state_all(state["cuda_rng"])
-    loader=DataLoader(train,batch_size=cfg.batch_size,shuffle=True,num_workers=cfg.num_workers)
+    loader=batches(train,cfg,True,device)
     started=time.perf_counter()
     previous_runtime=json.loads((folder/"runtime.json").read_text()) if (folder/"runtime.json").exists() else {}
     if device.type=="cuda": torch.cuda.reset_peak_memory_stats()

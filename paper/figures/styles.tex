@@ -1,0 +1,10 @@
+\definecolor{vmiInk}{HTML}{183955}
+\definecolor{vmiSea}{HTML}{006963}
+\definecolor{vmiRust}{HTML}{963D16}
+\tikzset{vmi/.style={x=1mm,y=1mm,font=\sffamily\footnotesize,
+  >={Latex[length=1.65mm,width=1.35mm]},text=vmiInk},
+  pathline/.style={->,draw=vmiInk,line width=.58pt},
+  unit/.style={draw=vmiInk,fill=vmiInk!5,rounded corners=1mm,
+    align=center,minimum height=12mm,inner sep=1mm,line width=.55pt},
+  visual/.style={unit,draw=vmiSea,fill=vmiSea!6},
+  check/.style={unit,draw=vmiRust,fill=vmiRust!6}}

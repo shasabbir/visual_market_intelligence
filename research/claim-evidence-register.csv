@@ -1,0 +1,9 @@
+claim,state,evidence,required_test,remaining_action
+Price-grounded reliability-conditioned fusion is implemented,implemented,vmi/models.py; tests/test_scientific_logic.py,shape and gradient tests; decoder isolation,Real-data pilot and mechanism evaluation
+Local scientific smoke path passes,checked,results/workstation_20261229/notebook-runs.json and engineering.json,synthetic only; no market conclusion,Preserve separation from research evidence
+VMI improves macro-F1,proposed,none,three-seed paired comparisons against frozen strongest controls,Run local development and verified folds before explicitly authorized final
+Grounding regulates harmful visual influence,proposed,none,loss and gate-conditioning removals; grounding-prediction relationship,Run development and review the same-head intervention before locked evaluation
+VMI is stable under held-out rendering styles,proposed,none,two distinct unseen styles with frozen settings,Run final stress tests
+VMI transfers to unseen instruments,proposed,none,untouched 2025 stock evaluation without fitting,Run final transfer tests
+Trading utility survives explicit costs,proposed,none,delayed long-cash simulation with 1/5/10 bps per side,Run and preserve negative outcomes
+Publication novelty is established,unresolved,research/reference-ledger.csv,closest full-method competitor review,Expand literature and examine fidelity-conditioned financial fusion competitors

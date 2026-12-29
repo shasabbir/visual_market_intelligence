@@ -56,14 +56,14 @@ def flat_features(ds):
     return values
 
 def probabilities(frame,logits,temperature=1):
-    result=frame.copy(); prob=softmax(logits/temperature,axis=1)
+    result=frame.copy(); prob=softmax(np.asarray(logits,dtype=float)/temperature,axis=1)
     for k,name in enumerate(["down","flat","up"]): result[f"p_{name}"]=prob[:,k]
     return result
 
 def obtain_data(cfg,credentials=None,license_note=""):
     if cfg.data_source=="upload": frame,meta=load_uploaded(cfg.data_path,cfg.metadata_path)
     elif cfg.data_source=="alpaca":
-        if not credentials: raise ValueError("Provide Kaggle Secrets, never plaintext credentials")
+        if not credentials: raise ValueError("Supply Alpaca credentials through the local .env or secret store")
         frame,meta=alpaca_download(alpaca_year_plan(cfg),Path(cfg.output_dir)/"data_cache",*credentials,license_note)
     else: raise ValueError("Use upload or alpaca")
     if meta.get("synthetic"): raise ValueError("Synthetic data prohibited for research runs")
@@ -166,7 +166,9 @@ def run_selection(partitions,cfg,folder,identity):
     counts={}
     for label,(_,manifest) in partitions.items():
         manifest.to_csv(folder/f"{label}_manifest.csv",index=False)
+        multiplicity=manifest.groupby("available_at").size()
         counts[label]=dict(eligible_samples=len(manifest),class_counts={str(k):int(v) for k,v in manifest.y.value_counts().items()},
+            unique_origins=len(multiplicity),singleton_origins=int(multiplicity.eq(1).sum()),
             instruments=manifest.symbol.value_counts().to_dict(),first_issue=manifest.timestamp.min(),last_issue=manifest.timestamp.max())
     write_json(folder/"dataset_statistics.json",counts)
     choices={}; val_predictions={}
@@ -331,6 +333,10 @@ def _run(cfg,credentials=None,license_note=""):
                        if not (experiment_root/"historical"/str(year)/"choices.json").is_file()]
         if missing_folds:
             raise ValueError(f"Final stage requires restored completed historical folds: {missing_folds}")
+        from .verification import verify_before_final
+        if root.resolve()!=experiment_root.resolve():
+            raise ValueError("Final must use the frozen run directory")
+        verify_before_final(experiment_root, source_hash())
     access_cfg=replace(cfg,symbols=["SPY","QQQ"]) if cfg.stage=="pilot" else cfg
     bars,meta=obtain_data(access_cfg,credentials,license_note)
     identity=dict(source_hash=source_hash(),data_hash=base_data_hash(bars,meta,access_cfg.symbols),protocol="vmi-0.2",synthetic=False)
@@ -343,16 +349,25 @@ def _run(cfg,credentials=None,license_note=""):
     if cfg.stage=="development":
         ps=parts(bars,cfg); folder=root/"development"
         scaler,choices,comparators=run_selection(ps,cfg,folder,identity)
+        from .mechanism import development_check
+        development_check(ps, scaler, cfg, choices, folder)
+        selected_files = ["mechanism.json","choices.json","identity.json"]
+        for name, decision in choices.items():
+            if name == "ensemble": continue
+            selected_files.extend(f"{decision['path']}/{suffix}" for suffix in
+                                  ("spec.json","model.json" if name=="xgboost" else "best.pt"))
         vol_threshold=float(ps["train"][1].volatility.quantile(.9))
         # Historical folds are explicit runnable companion stages, not silently reported as completed.
         payload=dict(source_hash=source_hash(),identity=identity,config=cfg.dict(),choices=choices,
+            scaler_sha256=file_hash(folder/"scaler.pkl"),
+            selected_hashes={key:file_hash(folder/key) for key in selected_files},
             comparators=comparators,volatility_threshold=vol_threshold,selection_year=2024,
             ablations=cfg.ablations,historical_folds_required=[2022,2023,2024],
             majority_class=int(ps["train"][1].y.mode().iloc[0]),
             final_test_year=2025,created_at=pd.Timestamp.now(tz="UTC").isoformat())
         write_json(folder/"frozen.json",dict(payload=payload,sha256=digest(payload)))
         return {"freeze":str(folder/"frozen.json"),"comparators":comparators,"choices":choices,
-                "next":"Run historical folds via run_historical_fold, then final; preserve development outputs as Kaggle input"}
+                "next":"Review the gate intervention, complete and audit the historical folds, then use the locked protocol."}
     payload=frozen["payload"]
     if identity!=payload["identity"]: raise ValueError("Data/provenance changed after freeze")
     original=Config(**payload["config"])
@@ -365,6 +380,10 @@ def _run(cfg,credentials=None,license_note=""):
     ps["test"][1].to_csv(root/"final"/"test_manifest.csv",index=False)
     transfer[1].to_csv(root/"final"/"transfer_manifest.csv",index=False)
     choices=payload["choices"]; full_predictions={}; rows=[]
+    def retain_primary(name,split,frame):
+        if split=="test" and name in ["vmi",*payload["comparators"]]:
+            cols=["symbol","timestamp","session","seed","y","p_down","p_flat","p_up"]
+            full_predictions.setdefault((name,split),[]).append(frame[cols].copy())
     targets=[name for name in choices if name!="ensemble"]+[f"vmi_{a}" for a in final_cfg.ablations]
     for seed in final_cfg.seeds:
         for name in targets:
@@ -399,7 +418,7 @@ def _run(cfg,credentials=None,license_note=""):
                 frame,_=evaluation_frame(model,name,dataset(*source,scaler,trial,name),trial,temp)
                 frame,report=save_evaluation(frame,folder/split,trial,threshold,payload["volatility_threshold"],seed)
                 rows.append(dict(model=name,seed=seed,split=split,macro_f1=report["macro_f1"],mcc=report["mcc"],ece=report["ece"]))
-                full_predictions.setdefault((name,split),[]).append(frame)
+                retain_primary(name,split,frame)
                 if name not in NUMERIC:
                     styled=dataset(*source,scaler,trial,name,styles=[2,3])
                     changed,_=evaluation_frame(model,name,styled,trial,temp)
@@ -423,9 +442,10 @@ def _run(cfg,credentials=None,license_note=""):
             def ep(split):
                 ef=ensemble_frames[split]; return probabilities(ef,np.log(ef[["p_down","p_flat","p_up"]].to_numpy().clip(1e-12,1)),temp)
             threshold=select_policy(ep("policy"),universe=final_cfg.symbols)
+            write_json(root/"final"/"ensemble"/f"seed{seed}"/"decision.json",dict(temperature=temp,threshold=threshold))
             for split in ["test","transfer"]:
                 frame,report=save_evaluation(ep(split),root/"final"/"ensemble"/f"seed{seed}"/split,final_cfg,threshold,payload["volatility_threshold"],seed)
-                full_predictions.setdefault(("ensemble",split),[]).append(frame)
+                retain_primary("ensemble",split,frame)
                 rows.append(dict(model="ensemble",seed=seed,split=split,macro_f1=report["macro_f1"],mcc=report["mcc"],ece=report["ece"]))
                 save_evaluation(ep(f"{split}_heldout_style"),root/"final"/"ensemble"/f"seed{seed}"/f"{split}_heldout_style",final_cfg,threshold,payload["volatility_threshold"],seed)
         for split,source in [("test",ps["test"]),("transfer",transfer)]:
@@ -466,8 +486,9 @@ def run_historical_fold(cfg,test_year,credentials=None,license_note=""):
             model=XGBClassifier(); model.load_model(folder/selected["path"]/"model.json")
         else: model=train_model(name,train,val,trial,17,folder/selected["path"],identity)
         ds=dataset(*ps["test"],scaler,trial,name)
-        raw_test[name]=evaluation_frame(model,name,ds,trial)[0]
-        frame,_=evaluation_frame(model,name,ds,trial,selected["temperature"])
+        raw,logits=evaluation_frame(model,name,ds,trial)
+        if name in ("numeric_transformer","chart_cnn"): raw_test[name]=raw
+        frame=probabilities(raw,logits,selected["temperature"])
         save_evaluation(frame,folder/name/"test",trial,selected["threshold"],float(ps["train"][1].volatility.quantile(.9)),17)
         del model
     if "ensemble" in choices:

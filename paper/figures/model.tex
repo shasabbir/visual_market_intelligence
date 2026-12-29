@@ -1,0 +1,27 @@
+\begin{tikzpicture}[vmi]
+\node[unit,minimum width=28mm] (num) at (15,42) {\textbf{Numerical window}\\$64\times16$ features};
+\node[unit,minimum width=31mm] (n) at (52,42) {\textbf{Temporal encoder}\\$N:\ 64\times128$};
+\node[visual,minimum width=28mm] (im) at (15,21) {\textbf{Paired charts}\\$2\times3\times192\times256$};
+\node[visual,minimum width=31mm] (v) at (52,21) {\textbf{Shared encoder}\\$V^{(k)}:\ 64\times128$};
+\node[check,minimum width=28mm] (x) at (15,0) {\textbf{Known prices}\\$x:\ 64\times4$};
+\node[check,minimum width=31mm] (dec) at (88,0) {\textbf{Visual decoder}\\$\hat{x}^{(k)}:\ 64\times4$};
+\node[visual,minimum width=31mm] (cross) at (88,26) {\textbf{Local attention}\\$N$ queries $V^{(k)}$\\Average both outputs};
+\node[check,minimum width=29mm] (ed) at (124,0) {\textbf{Compare prices}\\$e_i$ and $d_i$};
+\node[unit,minimum width=29mm] (gate) at (124,26) {\textbf{Gate and mix}\\$N_i+g_i(\bar C_i-N_i)$};
+\node[unit,minimum width=27mm] (out) at (158,26) {\textbf{Pool and classify}\\Down, flat, up};
+\draw[pathline] (num)--(n);
+\draw[pathline] (im)--(v);
+\draw[pathline] (n) -- node[above] {Numerical residual $N$} (124,42) -- (gate);
+\draw[pathline] (88,42) -- (cross);
+\fill[vmiInk] (88,42) circle (.55);
+\draw[pathline] (v.east) -- (70,21) |- (cross.west);
+\draw[pathline] (v.south) |- (dec.west);
+\draw[pathline] (x.south) -- (15,-10) -| (ed.south);
+\draw[pathline] (dec) -- (ed);
+\draw[pathline] (ed) -- node[left,align=right,font=\sffamily\scriptsize]{Stop gradient\\to diagnostics} (gate);
+\draw[pathline] (cross) -- node[above] {$\bar C$} (gate);
+\draw[pathline] (gate) -- (out);
+\draw[pathline] (158,10) -- (135,10) -- (135,19.9);
+\node[anchor=north,align=center] at (158,9.5) {\textbf{Context} $q_t$\\Volatility and\\session change};
+\node[fill=white,inner sep=1mm] at (73,-10) {Observed OHLC in chart coordinates};
+\end{tikzpicture}

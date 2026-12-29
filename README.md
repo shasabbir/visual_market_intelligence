@@ -2,6 +2,8 @@
 
 Pre-results research implementation: price-grounded, rendering-conditioned fusion for US intraday prediction. No profitability or publication-quality empirical result is established yet.
 
+The [workstation report](results/workstation_20261229/README.md) separates synthetic checks from the pending market pilot. See [the working manuscript](paper/vmi_draft.pdf) and [continuation plan](plan.md). Keep the final year locked until explicitly requested and all fold checks pass.
+
 ## Start in JupyterLab on Windows
 
 1. Copy the working project and set up the CUDA-enabled **VMI GPU (Python 3.12)** kernel. Follow [plan.md](plan.md) for the environment and exact settings.
@@ -77,7 +79,7 @@ Use the environment's Python executable after activation. Real-data CLI runs acc
 
 ## Draft and evidence
 
-`paper/main.tex` is an IEEE Access-format draft, not a submission-ready paper. Build from `paper` with `latexmk -pdf -interaction=nonstopmode -outdir=build main.tex`. Generate figures with `python scripts/build_figures.py`. The official class/assets are recorded in `paper/template-provenance.json`.
+[Build the IEEE Access draft](paper/README.md) from `paper/main.tex` with pdfLaTeX and BibTeX. The active figures are editable TikZ files under `paper/figures`. The official class and assets are recorded in `paper/template-provenance.json`.
 
 `research/` records sources, unresolved reference checks, requirements, and claim status. Results are populated only from recorded runs. The guide's 40-60-reference target is a final-paper requirement, not permission to pad the initial draft.
 

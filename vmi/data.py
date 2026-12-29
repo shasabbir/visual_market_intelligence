@@ -78,6 +78,12 @@ def validate_bars(frame, metadata, start=None, end=None):
     # The caller records off-session exclusions and missing expected bars.
     return frame.sort_values(["symbol", "timestamp"]).reset_index(drop=True), grid
 
+def read_table(path):
+    """Preserve binary floats across CSV reloads and subsequent identity checks."""
+    options={} if tuple(map(int,pd.__version__.split(".")[:2])) >= (3,1) else {"float_precision":"round_trip"}
+    return pd.read_csv(path, **options)
+
+
 def resolve_upload_files(path):
     if not str(path).strip():
         raise FileNotFoundError("DATA_PATH is empty. Attach real CSV/Parquet bars and select their /kaggle/input/... path")
@@ -133,13 +139,13 @@ def alpaca_download(years_by_symbol, output_dir, key, secret, license_note):
             path=folder/f"{symbol}_{year}.csv"
             created=False
             if path.is_file():
-                part=pd.read_csv(path)
+                part=read_table(path)
                 reused.append(path.name)
             else:
                 created=True
                 records=[]
                 params=dict(symbols=symbol,timeframe="15Min",start=f"{year}-01-01T00:00:00Z",
-                    end=f"{year+1}-01-01T00:00:00Z",feed="sip",adjustment="split",
+                    end=f"{year}-12-31T23:59:59Z",feed="sip",adjustment="split",
                     asof="2025-12-31",limit=10000,sort="asc")
                 while True:
                     response=None
@@ -301,13 +307,14 @@ def normalize_values(window):
 def normalize_window(window):
     return normalize_values(window[FEATURES].to_numpy(float))
 
-def render_chart(numeric, style=0):
-    palettes = [("white", "#177245", "#bf3030", "#2854a1", "#a85e00", "#444444"),
+PALETTES = [("white", "#177245", "#bf3030", "#2854a1", "#a85e00", "#444444"),
                 ("#161b22", "#46c2b4", "#e785ba", "#e2c14b", "#7ebcff", "#e1e6ee"),
                 ("#f6f3ea", "#323232", "#888888", "#522e91", "#006b78", "#303030"),
                 ("#e8eef3", "#264a73", "#a86520", "#363636", "#8b3092", "#202020")]
-    bg, up, down, ema1, ema2, text = palettes[style]
-    image = Image.new("RGB", (256, 192), bg); draw = ImageDraw.Draw(image)
+
+def render_chart(numeric, style=0, indexed=False):
+    bg, up, down, ema1, ema2, text = range(6) if indexed else PALETTES[style]
+    image = Image.new("L" if indexed else "RGB", (256, 192), bg); draw = ImageDraw.Draw(image)
     draw.line((0,128,255,128), fill=text); draw.line((0,160,255,160), fill=text)
     price_y = lambda value: int(round(123-np.clip(value, 0, 1)*118))
     for i, row in enumerate(numeric):
@@ -323,6 +330,8 @@ def render_chart(numeric, style=0):
         draw.line(points, fill=colour, width=1 if style != 1 else 2)
     points = [(4*i+2,int(round(188-24*row[FEATURES.index("rsi")]))) for i,row in enumerate(numeric)]
     draw.line(points, fill=text, width=1)
+    if indexed:
+        return np.asarray(image, dtype=np.uint8)
     return np.asarray(image, dtype=np.float32).transpose(2,0,1)/255
 
 class WindowDataset(Dataset):

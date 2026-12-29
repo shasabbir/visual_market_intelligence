@@ -8,8 +8,9 @@ def metrics(y,prob):
     y=np.asarray(y,dtype=int); prob=np.asarray(prob,dtype=float)
     pred=prob.argmax(1); confidence=prob.max(1); correct=pred==y
     ece=0.
-    for low in np.linspace(0,.9,10):
-        mask=(confidence>=low)&(confidence<low+.1 if low<.9 else confidence<=1)
+    bins=np.minimum((confidence*10).astype(int),9)
+    for index in range(10):
+        mask=bins==index
         if mask.any(): ece+=mask.mean()*abs(correct[mask].mean()-confidence[mask].mean())
     return dict(macro_f1=float(f1_score(y,pred,labels=[0,1,2],average="macro",zero_division=0)),
         mcc=float(matthews_corrcoef(y,pred)),accuracy=float(correct.mean()),ece=float(ece),
@@ -63,23 +64,29 @@ def paired_bootstrap(a,b,repetitions=2000,block=5,seed=17):
     if not np.array_equal(joined.y_a,joined.y_b): raise ValueError("Paired labels disagree")
     dates=np.array(sorted(joined.session_a.unique()))
     if len(dates)<block: raise ValueError("Insufficient days for block bootstrap")
-    groups={day:np.flatnonzero(joined.session_a.to_numpy()==day) for day in dates}
+    # F1 is a function of pooled counts. Pre-aggregate by session and seed to
+    # preserve the original paired resampling unit without copying each bar.
+    day_ids=np.searchsorted(dates,joined.session_a.to_numpy())
     pred_a=joined[["p_down_a","p_flat_a","p_up_a"]].to_numpy().argmax(1)
     pred_b=joined[["p_down_b","p_flat_b","p_up_b"]].to_numpy().argmax(1)
     y=joined.y_a.to_numpy()
     seeds=joined.seed.to_numpy() if "seed" in joined else np.zeros(len(joined))
+    ids, seed_ids=np.unique(seeds,return_inverse=True)
+    counts=np.zeros((len(dates),len(ids),2,3,3),dtype=np.int64)
+    for side,prediction in enumerate((pred_a,pred_b)):
+        np.add.at(counts,(day_ids,seed_ids,side,y,prediction),1)
     def score(indices):
-        differences=[]
-        for s in np.unique(seeds):
-            selected=indices[seeds[indices]==s]
-            differences.append(f1_score(y[selected],pred_a[selected],labels=[0,1,2],average="macro",zero_division=0)-f1_score(y[selected],pred_b[selected],labels=[0,1,2],average="macro",zero_division=0))
-        return np.mean(differences)
-    observed=score(np.arange(len(y))); rng=np.random.default_rng(seed); samples=[]
+        cm=counts[indices].sum(axis=0)
+        denom=cm.sum(axis=-2)+cm.sum(axis=-1)
+        diag=2*cm.diagonal(axis1=-2,axis2=-1)
+        f1=np.divide(diag,denom,out=np.zeros_like(diag,dtype=float),where=denom!=0).mean(axis=-1)
+        return float((f1[:,0]-f1[:,1]).mean())
+    observed=score(np.arange(len(dates))); rng=np.random.default_rng(seed); samples=[]
     for _ in range(repetitions):
         days=[]
         while len(days)<len(dates):
             start=int(rng.integers(0,len(dates)-block+1)); days.extend(dates[start:start+block])
-        samples.append(score(np.concatenate([groups[day] for day in days[:len(dates)]])))
+        samples.append(score(np.searchsorted(dates,days[:len(dates)])))
     samples=np.array(samples)
     # Centered bootstrap two-sided null test, not a raw sign-count 'p-value'.
     p=(1+np.sum(np.abs(samples-observed)>=abs(observed)))/(repetitions+1)

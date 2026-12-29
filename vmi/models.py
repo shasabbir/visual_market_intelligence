@@ -123,7 +123,7 @@ class VMI(nn.Module):
         self.numeric_head=nn.Linear(d,3); self.visual_head=nn.Linear(d,3)
         idx=torch.arange(64)
         self.register_buffer("alignment_mask",(idx[:,None]-idx[None,:]).abs()>1)
-    def forward(self,batch):
+    def forward(self,batch,*,intervention=False):
         n=self.temporal(batch["numeric"])
         view_count=1 if self.ablation=="single_view" else 2
         v=[self.visual(batch["images"][:,i]) for i in range(view_count)]
@@ -147,9 +147,13 @@ class VMI(nn.Module):
         g=reliability*torch.sigmoid(self.gate(torch.cat([n,c,q,e[:,:,None],d[:,:,None]],-1)))
         if self.ablation=="equal_gate": g=.5*reliability
         fused=n+g*(c-n)
-        return dict(logits=self.head(fused.mean(1)),numeric_logits=self.numeric_head(n.mean(1)),
+        output = dict(logits=self.head(fused.mean(1)),numeric_logits=self.numeric_head(n.mean(1)),
             visual_logits=[self.visual_head(tokens.mean(1)) for tokens in v], decoded=decoded,
             visual_tokens=v,error=error,disagreement=disagreement,gate=g.squeeze(-1))
+        if intervention and not self.training and self.ablation == "full":
+            # Paired intervention. All parameters, including the final classifier, are shared.
+            output["gate_off_logits"] = self.head(n.mean(1))
+        return output
 
 def objective(output,batch,ablation="full"):
     fused=F.cross_entropy(output["logits"],batch["y"])

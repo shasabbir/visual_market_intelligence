@@ -1,0 +1,96 @@
+\section{Methodology}
+\subsection{Design and Data Flow}
+The numerical stream provides a forecast path even when the visual weight is small. Fig.~\ref{fig:pipeline} shows how the chart stream can modify it. We pass two renderings through the same encoder. Each sequence of visual tokens supplies keys and values for attention and, independently, estimates of the prices depicted. The decoder receives no numerical tokens. Only after decoding do we compare its estimates to the known historical open, high, low and close (OHLC). The gate uses these comparisons to mix the numerical and aligned visual features before classification.
+
+\begin{figure*}[t]
+\centering\includegraphics[width=.98\textwidth]{figures/model.pdf}
+\caption{VMI at inference. The left column contains three transformations of the same window. Each view $k$ takes both visual paths. The historical target bypasses the decoder and enters only the comparison. The context comes from the last observed bar.}\label{fig:pipeline}
+\end{figure*}
+
+\subsection{Constructing Comparable Inputs}
+For each bar $u$ in the window, the first eight channels are OHLCV, two exponential moving averages (EMAs), and a relative strength index (RSI). For spans $s\in\{20,50\}$ let $\lambda_s=1-2/(s+1)$. We use a fixed support so the earliest contributing price is known exactly,
+\begin{equation}
+ A_{s,u}=\frac{\sum_{j=0}^{255}\lambda_s^j C_{u-j}}
+                   {\sum_{j=0}^{255}\lambda_s^j}.
+ \label{eq:ema}
+\end{equation}
+The first sample consequently needs $256+63=319$ consecutive scheduled observations through $t$, including the current bar. For RSI let $a^+$ and $a^-$ be the 14-change means of positive close increments and absolute negative increments, respectively, counting zero on the opposite sign. The input is $a^+/(a^++a^-)$, set to $0.5$ if both vanish.
+
+The next four channels are sine and cosine of $2\pi m_u/390$, the sample standard deviation of the last 20 log close changes, and an indicator of a session change. Here $m_u$ is the bar start in minutes after 9:30 a.m.\ New York time. The clock denominator stays fixed on short days. The final four channels encode signed body $C-O$, upper wick $H-\max(O,C)$, lower wick $\min(O,C)-L$ and range $H-L$ at each bar.
+
+Take $a,b$ as the extrema over the window's four price series and both EMAs, and put $h=\max(b-a,10^{-8})$. We map every price and EMA value $p$ to
+\begin{equation}
+ x(p)=\frac{p-a+0.05h}{1.10h}.
+ \label{eq:scale}
+\end{equation}
+Geometry uses the same denominator without translation. Volume is $\log(1+U)$ divided by its window maximum floored at $10^{-8}$. We save the four scaled OHLC values at each position $i=0,\dots,63$ as $x_i$. The numerical branch then subtracts the training mean and divides by the training standard deviation per channel, using population moments over all window occurrences, including repeats, and unit scale for constant channels. Charts and decoder targets retain their pre-standardization values.
+
+\subsection{Paired Rendering}
+A chart is a $3\times192\times256$ red, green and blue array scaled to $[0,1]$. With origin at the top left, candle $i$ has center column $4i+2$. A normalized price $x$ maps to row $\operatorname{round}(123-118x)$ in the top 128 rows. The wick joins the high and low. The filled body spans the center column and its two neighbors, with at least one row of separation between its endpoints. We use the up color for $C\ge O$. Both EMA lines overlay the candles. Normalized volume $v$ extends upward from row 157 by $\operatorname{round}(26v)$ pixels. The final panel connects RSI fractions $z$ at rows $\operatorname{round}(188-24z)$.
+
+Styles 0 and 1 use different palettes and respective wick and EMA widths of one and two pixels. Held-out styles 2 and 3 use new palettes and one-pixel strokes. See {\fontseries{m}\ttfamily render\_chart} in {\fontseries{m}\ttfamily vmi/data.py} for exact colors and drawing order.
+
+\subsection{Position-Preserving Encoders and Alignment}
+Omitting batches, let $N=E_n(X_t)$ and $V^{(k)}=E_v(I_t^{(k)})$, both in $\R^{64\times128}$. A linear map projects each numerical row to 128 dimensions. For each chart we crop the price, volume and RSI panels separately. A shared convolutional stack applies three $3\times3$ kernels with unit padding, output channels 16, 32 and 32, and vertical/horizontal strides $(2,2),(2,2),(2,1)$. A Gaussian error linear unit (GELU) follows each convolution. Width decreases from 256 to 128 to 64 and then stays at 64. We average over height within each panel, concatenate the three 32-channel vectors per position, and project the resulting 96 features to 128.
+
+Each encoder adds learned positions initialized to zero. Two numerical and one visual Transformer blocks use pre-layer normalization, four heads, feed-forward width 256 with rectified linear units (ReLU) and full-window self-attention. For view $k$,
+\begin{align}
+ M_{ij}&=\begin{cases}0& |i-j|\leq1,\\-\infty&\text{otherwise},\end{cases}\notag\\
+ C^{(k)}&=\operatorname{MHA}(N,V^{(k)},V^{(k)};M),\quad\nonumber\\
+ \bar C&=\tfrac12(C^{(0)}+C^{(1)}).
+ \label{eq:align}
+\end{align}
+Multihead attention (MHA) adds $M$ to scaled query--key scores before the row softmax. Each numerical query reads at most three visual positions to form aligned tokens $C^{(k)}$. Convolution and self-attention already give those tokens wider context.
+
+\subsection{Price Reconstruction and Style Disagreement}
+A shared decoder $D$ takes $V_i^{(k)}$ before cross-attention. Layer normalization, a $128\to64$ linear map, GELU, a $64\to4$ map and a sigmoid give $\hat x_i^{(k)}=D(V_i^{(k)})$. We retain independent outputs so an invalid price ordering is observable. Define
+\begin{align}
+ e_i&=\tfrac18\sum_{k=0}^1\|\hat x_i^{(k)}-x_i\|_1,
+ &
+ d_i&=\tfrac14\|\hat x_i^{(0)}-\hat x_i^{(1)}\|_1 .
+ \label{eq:fidelity}
+\end{align}
+Thus $e_i$ averages eight absolute errors and $d_i$ averages four cross-view differences. Both use fractions of the padded price span. The triangle inequality gives $d_i\leq 2e_i$. The descriptors are related but convey different information. If both views overestimate one coordinate by $\delta>0$ and recover the others exactly, $e_i=\delta/4$ and $d_i=0$. If one instead underestimates that coordinate by the same amount, $e_i$ is unchanged and $d_i=\delta/2$. This comparison motivates testing each input separately.
+
+\subsection{Bounding the Visual Weight}
+Let $q_t$ contain the final bar's unstandardized historical volatility and session-change indicator, repeated across positions. With $\tilde e_i=\operatorname{stopgrad}(e_i)$ and likewise for $\tilde d_i$, we compute
+\begin{align}
+ r_i&=\exp[-(\tilde e_i+\tilde d_i)/\tau],\qquad \tau=0.05,\notag\\
+ g_i&=r_i\,\sigma\!\left(G([N_i,\bar C_i,q_t,\tilde e_i,\tilde d_i])\right),\notag\\
+ F_i&=N_i+g_i(\bar C_i-N_i).
+ \label{eq:gate}
+\end{align}
+Here brackets denote concatenation, $G$ is a $260\to64\to1$ network with GELU between linear layers, and $\sigma$ is the logistic sigmoid. The scalar $g_i$ applies to all 128 coordinates. The classifier produces three logits
+\begin{equation}
+ \ell=W_o\operatorname{LN}\!\left(\frac1{64}\sum_{i=0}^{63}F_i\right)+b_o ,
+ \label{eq:forward}
+\end{equation}
+where $\operatorname{LN}$ is layer normalization.
+
+\begin{figure}[t]
+\centering\includegraphics[width=.91\columnwidth]{figures/bound.pdf}
+\caption{Analytic ceiling on the visual weight for $\tau=0.05$. The learned sigmoid can only lower the weight from this curve. The points are evaluations of (\ref{eq:gate}), independent of market data.}\label{fig:bound}
+\end{figure}
+Fig.~\ref{fig:bound} illustrates a failure mode. At $e_i+d_i=0.10$, the gate cannot exceed approximately 0.135 even if the visual features are predictive. Conversely, perfect fidelity only removes the exponential penalty. The learned factor can still suppress the visual branch. Detachment blocks the classification gradient through the two diagnostics. The visual features continue to receive gradients through attention, the learned gate inputs and training losses. During training, dropout can also contribute to differences between views. In evaluation mode the styles are deterministic and dropout is disabled.
+
+\subsection{Learning Objective}
+Let $\mathcal L_f$ denote cross-entropy on $\ell$ and $\mathcal L_n$ cross-entropy from a separate linear classifier on the mean of $N$. A shared linear head on each mean visual sequence yields two cross-entropies whose average is $\mathcal L_v$. Each loss averages over examples. To encourage agreement before fusion we minimize the mean token cosine distance,
+\begin{equation}
+ \mathcal L_c=\frac1{64}\sum_i
+ \big[1-\operatorname{cos}(V_i^{(0)},V_i^{(1)})\big],
+\end{equation}
+with each vector norm floored at $10^{-8}$. For coordinate $j$ and residual $u=\hat x_{ij}^{(k)}-x_{ij}$ we use
+\begin{equation}
+ \rho_\beta(u)=
+ \begin{cases}u^2/(2\beta)& |u|<\beta,\\
+ |u|-\beta/2&\text{otherwise},\end{cases}\qquad \beta=0.1.
+\end{equation}
+The grounding loss $\mathcal L_g$ averages $\rho_\beta$ over both views, all 64 positions, four coordinates and the batch. We minimize
+\begin{equation}
+ \mathcal L=\mathcal L_f+0.2\mathcal L_n+0.2\mathcal L_v+
+ 0.1\mathcal L_c+0.1\mathcal L_g .
+ \label{eq:loss}
+\end{equation}
+Only $\mathcal L_g$ trains the decoder directly. Both images, the decoder and historical targets remain necessary at inference. The auxiliary classifiers do not vote on the final class.
+
+\input{sections/protocol}

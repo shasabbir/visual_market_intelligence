@@ -1,0 +1,2 @@
+# Preserve the byte identity of the separately verified XGBoost adapter.
+scripts/xgb_batches.py text eol=lf

@@ -1,6 +1,6 @@
 # VMI project handoff and study plan
 
-**29 December 2026, real-data run.** Both GPU pilot passes and the recovery audit succeeded. Development started on the ten primary ETFs. The user explicitly authorized final after verification of the development freeze and all three historical folds. See §14 for current evidence. Older sections are historical snapshots.
+**29 December 2026, real-data run.** Both GPU pilot passes and the recovery audit succeeded. Development is frozen. All three historical folds passed and the final stage started. The user explicitly authorized final after verification of the development freeze and all three historical folds. See §§14–18 for current evidence. Older sections are historical snapshots.
 
 ## 1. Start here on the new PC
 
@@ -346,6 +346,8 @@ The user supplied the local credential file and explicitly requested final after
 **Resume after a shutdown.** From the project root on this workstation, with the original private environment file, kernel and trusted output tree in place, run the following once if the prior process has exited. When working through Codex, the agent performs this step. No automatic launch on Windows login is configured.
 
 ```powershell
+$env:PYTHONMALLOC='malloc'
+$env:PYTHONFAULTHANDLER='1'
 .venv\Scripts\python -u scripts/resume_workstation.py --include-final
 ```
 
@@ -356,3 +358,23 @@ The user explicitly authorized final, conditional on verification. The restart c
 The first drill restored 1,284 files from 757 unique objects into an isolated directory, checked hashes and validated all 26 current study checkpoint pairs covering 202 epochs, including optimizer and generator state. See `outputs/recovery/restore_test.json`. A second snapshot tracked the next committed epoch while training continued. Live processes on the initial run were 27256 for the study and a separate watcher launched with `scripts/recovery_store.py --watch 27256`. Never reuse an old process ID after restart.
 
 **Independent data audit.** `scripts/verify_development_inputs.py` checked the original 70 input hashes, session grid, partition boundaries and synchronized 10-ETF timestamps, then matched all entry and exit prices and labels by instrument and timestamp to observed bars. 456,060 regular bars out of 851,643, with 357,690 eligible windows across fit, selection, calibration and policy. SHA-256 for the primary history is `5443896ff9501df3cf878c620d6dd3f9549b6d2ad1d3e7d71ebcecc3453fc38c`. Aggregate details in [the development audit](results/market_study/development_inputs.json). The independent check used the development provenance before the final extension.
+
+## 16. Development freeze and restart evidence — 30 December 2026 local time
+
+Development made 41 neural fits (330 epochs) plus the four tree trials. The first kernel exited after producing validation outputs, before creating the freeze. A second invocation failed with a native Windows access violation during an XGBoost feature transformation within the scikit-learn validation path. The underlying cause is unresolved. The third kernel completed after setting the process-local Python allocator to malloc and enabling crash traces. The package, training configuration and inputs were unchanged. Before and after restart, SHA-256 values matched for all 154 checked files (PyTorch states, model histories, CSV outputs, model.json, choices and scaler). The first snapshot for this comparison is outputs/recovery/index/20261229T221851103043Z.json.
+
+The original failure and two recovery attempts are in outputs/notebooks/ under 20261229T120610266375Z_development, 20261229T222651986157Z_development and 20261229T223039172149Z_development. Execution logs are outputs/study01, study02 and study03 with .log and .err suffixes. The current launch is study03. Use §15 for any subsequent restart. Check the status of existing processes first.
+
+Freeze dbe017c859037d23dd8aa3599250fb30649c133ddc0e4acb697bfb2e4daf39c4 verified against weights, selection, source and scaler. LSTM and one-view concatenation were selected. The gate changed 3.66% of the 14,850 development decisions relative to zero gate with the same head. The separately trained no-reliability model scored slightly higher than full VMI on those same selection labels. Retain the prespecified mechanism and all controls. No trading threshold qualified for the 12 seed-17 development methods. These are development diagnostics only. The 2022 historical notebook started at 22:33:34 UTC on 29 December. No locked testing until all historical predictions and metrics pass verification.
+
+## 17. Historical folds and recovery — 30 December 2026
+
+The 2022 fold passed the 12-model audit with 50,010 held-out forecasts per method. The 2023 fold was interrupted during the first IEEE adaptation trial when the PC rebooted. The last snapshot contained 1,955 files. The restart revalidated the freeze and 2022, reproduced the three recorded epochs verbatim and completed epoch four. Notebook directories 20261230T041723682501Z_2023 and 20261230T092844465213Z_2023 preserve these executions.
+
+After all 40 neural fits for 2023, another native Windows access violation occurred in the per-window StandardScaler input validation path for XGBoost. The failure trace in outputs/study04.err matched the scaling path in study02. The allocator change alone did not resolve this problem. Keep the original base package and development freeze. Starting with the 2023 replay, the executed notebook explicitly enables a separate adapter, scripts/xgb_batches.py. This groups 512 windows per StandardScaler.transform call, using the fitted scaler and original feature order. It checks every result against float32 arithmetic. The first independent cross-check detected a precision mismatch in the check itself, resolved by casting mean and scale to float32 before arithmetic, as in the installed scaler. The per-window reference process also encountered an access violation on one try. With the default allocator, scripts/check_xgb_batches.py verified bitwise equality for all 51,210,240 feature values and reproduced all 150,030 saved class probabilities on the 2022 fold. No score or outcome was used to select the implementation. See results/market_study/xgb_equivalence.json and outputs/xgb_check*.log. The separate adapter SHA-256 is 90dba2c4e10e62e8e5cbb476b12a7118c4a0337631bc92d7adc2a7421ef02be5. It is additional to the base package fingerprint, recorded in each affected notebook directory. No model, tuning, input series, label or selection rule changed. Study05 uses the recovery launcher in §15.
+
+## 18. Final authorization and samples
+
+Study05 completed the 2023 and 2024 folds (executions 20261230T120828794574Z_2023 and 20261230T122125383732Z_2024). The 2022 run was 20261229T223334889326Z_2022. All 36 historical reports passed independent label, sample, probability, metric and economic checks before the first 2025 request. See outputs/workstation_study/before_final_verification.json and outputs/study05.log. At 19:54:30 UTC on 30 December 2026 the runner recorded the verified freeze dbe017c859037d23dd8aa3599250fb30649c133ddc0e4acb697bfb2e4daf39c4 and opened the authorized final notebook 20261230T195430590620Z_final. The base history remained identical. No tuning against 2025 is permitted. All 90 symbol-year data slices remain private.
+
+On the full cache, scripts/check_heldout_inputs.py reconstructed the calendar eligibility set and verified every historical and final issue time, entry open, exit close and class. All scheduled slots were present. Historical test counts were 50,010, 49,680 and 49,980 forecasts per model. For 2025 there were 49,560 forecasts in each of the two universes. See results/market_study/heldout_inputs.json. The main study comparison, interpretation and reporting must await all seeds.

@@ -1,0 +1,62 @@
+{
+  "2022_test": {
+    "samples": 50010,
+    "origins": 5001,
+    "sessions": 239,
+    "bars": 65140,
+    "classes": {
+      "2": 20069,
+      "0": 19116,
+      "1": 10825
+    },
+    "manifest": "ba2e19ccd4cd7cf716e63b81c8a1c786a1aa593a89969d498846029f4726113f"
+  },
+  "2023_test": {
+    "samples": 49680,
+    "origins": 4968,
+    "sessions": 238,
+    "bars": 64760,
+    "classes": {
+      "2": 17356,
+      "1": 17100,
+      "0": 15224
+    },
+    "manifest": "6f78ee39372616be753c49190bd82f9d5564ebf0130906418e3925f393e1a48e"
+  },
+  "2024_test": {
+    "samples": 49980,
+    "origins": 4998,
+    "sessions": 240,
+    "bars": 65160,
+    "classes": {
+      "1": 19630,
+      "2": 15864,
+      "0": 14486
+    },
+    "manifest": "4586e514d2ee7d381eea7b99c98282f7b506717d6c52d047c238b0402adf00dd"
+  },
+  "2025_test": {
+    "samples": 49560,
+    "origins": 4956,
+    "sessions": 238,
+    "bars": 64640,
+    "classes": {
+      "1": 17797,
+      "2": 16595,
+      "0": 15168
+    },
+    "manifest": "8aeb2e00f395ce98e368c489fb5536ed7dea8f6be42ce1eb6d1843c9dc89046f"
+  },
+  "2025_transfer": {
+    "samples": 49560,
+    "origins": 4956,
+    "sessions": 238,
+    "bars": 64640,
+    "classes": {
+      "2": 18607,
+      "0": 17544,
+      "1": 13409
+    },
+    "manifest": "e4529701ba56fa4a344441de3d0bcc166069c18fd47245e67ec5a27ed39d1887"
+  }
+}

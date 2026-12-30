@@ -51,6 +51,22 @@ def execute(stage, fold=None):
                 status="running", executed=str(target.relative_to(ROOT)))
     packages = {p.name:sha(p) for p in sorted((ROOT/"vmi").glob("*.py"))}
     info["source_hash"] = hashlib.sha256(json.dumps(packages,sort_keys=True).encode()).hexdigest()
+    # A separately verified operational adapter, identified in each executed
+    # notebook and run record. The original package and freeze stay unchanged.
+    if fold in (2023,2024) or stage=="final":
+        adapter=ROOT/"scripts/xgb_batches.py"
+        evidence=ROOT/"results/market_study/xgb_equivalence.json"
+        binding=json.loads(evidence.read_text(encoding="utf8"))
+        if binding["base"]!=info["source_hash"] or sha(adapter)!=binding["adapter"] or not binding["identical"]:
+            raise ValueError("The batched transform must pass the 2022 replay before use")
+        info["xgb_batch_equivalence"]=binding
+        shutil.copy2(adapter,folder/adapter.name)
+        shutil.copy2(evidence,folder/evidence.name)
+        nb.cells[3].source += (
+            "\n# Operational scaling change after Windows native access violations.\n"
+            "from scripts.xgb_batches import enable as enable_checked_batching\n"
+            "enable_checked_batching(root / 'results/market_study/xgb_equivalence.json')\n"
+        )
     shutil.copytree(ROOT/"vmi", folder/"vmi",ignore=shutil.ignore_patterns("__pycache__"))
     started = time.perf_counter()
 

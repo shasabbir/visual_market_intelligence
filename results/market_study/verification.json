@@ -1,0 +1,26 @@
+{
+  "source": "942b1180ba9d3302d93f7743eacfdaee17bf9b8d373dbf4fa398e1ab5c26a3cd",
+  "freeze": "dbe017c859037d23dd8aa3599250fb30649c133ddc0e4acb697bfb2e4daf39c4",
+  "inputs_sha256": "6838f457957bb22673b65d97005cec43297218a5abace6494c2e3f2b421add06",
+  "extraction_utc": "2026-12-31T10:12:58.373733+00:00",
+  "development_data": "5443896ff9501df3cf878c620d6dd3f9549b6d2ad1d3e7d71ebcecc3453fc38c",
+  "final_manifest_hashes": {
+    "test": "da2a69d1c57d4d1f4ef2d890befa7f60153a8cfed5935a1aad731c48e4907f55",
+    "transfer": "e817b295974185c32073032821a24fab6bada97dcb9fc23d2d744e6de85a912f"
+  },
+  "provider": "Alpaca",
+  "feed": "sip",
+  "data_quality": {
+    "raw_rows": 1110396,
+    "regular_session_rows": 585340,
+    "off_session_rows_excluded": 525056,
+    "expected_calendar_slots": 585340,
+    "note": "Missing expected slots split sample dependencies; fixed surviving instrument universe limits generalization"
+  },
+  "seed_models": 81,
+  "standard": 162,
+  "alternate": 132,
+  "historical": 36,
+  "backtest_rows": 0,
+  "comparisons": 4
+}

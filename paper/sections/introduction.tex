@@ -11,6 +11,6 @@ We propose Visual Market Intelligence (VMI) to examine two distinct failure mode
 \begin{itemize}
 \item We specify a model for paired charts and numerical inputs that keeps one token per candle. Its image decoder estimates historical prices before numerical features enter cross-attention.
 \item We combine the discrepancy from observed historical prices and the discrepancy between renderings in a per-candle gate. Both quantities limit the visual weight and enter its learned component at inference.
-\item We define a chronological test that separates the contribution of these checks from candle geometry, model size, and access to a second view. Separate style and instrument tests probe where any effect persists.
+\item We conduct a chronological test that separates the contribution of these checks from candle geometry, model size, and access to a second view. Separate style and instrument tests probe where any effect persists.
 \end{itemize}
-The proposed distinction concerns the joint use of the two diagnostics. Its novelty remains provisional, and its predictive value is an open empirical question.
+The proposed distinction concerns the joint use of the two diagnostics. Its novelty remains provisional. In the held-out year we found that better price reconstruction could coexist with little change in return classification.

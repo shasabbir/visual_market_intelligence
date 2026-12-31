@@ -1,6 +1,6 @@
 # Manuscript revision record • 29 December 2026
 
-The active manuscript is a nine-page protocol with synthetic implementation checks. The archived October 11 draft supplied the editable project. The October 27 copy described by the handoff was unavailable. Program behavior was checked against the live package, independent of the archive. See [plan §12](../plan.md) and the [search record](literature_search_20261229.md).
+The earlier manuscript was a nine-page protocol with synthetic implementation checks. The archived October 11 draft supplied the editable project. The October 27 copy described by the handoff was unavailable. Program behavior was checked against the live package, independent of the archive. See [plan §12](../plan.md) and the [search record](literature_search_20261229.md).
 
 | Location | Issue and change | Verification and remaining action |
 | --- | --- | --- |
@@ -12,4 +12,8 @@ The active manuscript is a nine-page protocol with synthetic implementation chec
 | Later sections | Market results, discussion and conclusions await actual evidence. | Original experiment/results files preserved locally and excluded from compilation. Older references to Kaggle and pilot status need reconciliation before reuse. |
 | Build | IEEE Access class and supplied fonts, pdfLaTeX and IEEEtran BibTeX. | Visual review of all pages, raw-text DOI audit and PDF link-set comparison. No missing graphics, undefined citations, references or font substitutions. Class-generated title/output box diagnostics and some loose spacing remain. No visible clipping. |
 
-The reference ledger records the specific claims reviewed. Automated checks are separate from reading the evidence. Independent verification of the original local supplied PDF, validation of empirical claims, author approvals, declarations, and any submission or ranking decision remain open. Keep the locked study unopened until the handoff prerequisites are satisfied.
+## Completed evaluation recorded on 1 January 2027
+
+The current paper replaces the earlier status above. The [aggregate evidence](../results/market_study/README.md) and [claim register](claim-evidence-register.csv) distinguish development, historical, locked and exploratory evidence. The abstract, experimental results, paired intervals, discussion, limitations and conclusion now use the reconciled study. All three historical folds passed before final access. The manuscript reports no established superiority and no active trading return.
+
+The comparison table has eight publications. The final registry and rendered-text check covers 34 journal articles and six conference papers. The additional agency calendars are administrative sources. The ledger records support for individual claims and the literature search log records the scope of the checks. The original local supplied PDF and the later October handoff could not be independently compared with the recovered files. Novelty remains provisional. Author identities, affiliation, funding, declarations and submission decisions require author review.

@@ -1,8 +1,10 @@
 # Visual Market Intelligence (VMI)
 
-Pre-results research implementation: price-grounded, rendering-conditioned fusion for US intraday prediction. No profitability or publication-quality empirical result is established yet.
+VMI combines a numerical model with two charts of the same prices. A decoder reconstructs historical OHLC from each image. Its error and cross-style disagreement limit each candle's visual contribution.
 
-See the [synthetic checks](results/workstation_20261229/README.md), [verified market pilot](results/market_study/pilot.json) and [development audit](results/market_study/development_inputs.json). Section 15 of the plan covers power-loss recovery. See [the working manuscript](paper/vmi_draft.pdf) and [continuation plan](plan.md). Keep the final year locked until explicitly requested and all fold checks pass.
+**Completed study, 1 January 2027.** [IEEE Access manuscript](paper/vmi_draft.pdf) | [Aggregate results and executed notebooks](results/market_study/README.md) | [Research log](plan.md) | [Source ledger](research/reference-ledger.csv)
+
+After three historical folds and a development freeze, VMI scored 0.3967 macro-F1 on the 2025 ETFs, compared with 0.3924 for the LSTM and 0.3962 for one-view concatenation. Both paired 95% intervals include zero. The frozen policy abstained. No active trading results are available. The 2025 results have now been examined. Further model selection needs an independent evaluation period.
 
 ## Start in JupyterLab on Windows
 
@@ -34,7 +36,7 @@ Provenance JSON example (replace descriptive values with actual facts):
 
 Primary ETFs require 2018-2025 data; transfer stocks require 2025. Pilot needs SPY/QQQ across the development periods. Annual presence is checked, but the coverage report must also be reviewed for gaps and anomalies. The code does not interpret a license note as proof that permission exists.
 
-Optional official event calendar CSV: `session,event,source_url`, with ISO date, `FOMC`/`CPI`, and a Federal Reserve/BLS URL. Without it, event-stratified evaluation is explicitly pending. Do not populate event dates from memory.
+Optional official event calendar CSV: `session,event,source_url`, with ISO date, `FOMC`/`CPI`, and a Federal Reserve/BLS URL. The frozen run left it empty. The dated calendar and a separate descriptive analysis are in results/market_study.
 
 ## Local development
 
@@ -59,7 +61,7 @@ Or use the private local `.env` route (the file is ignored by Git and its values
 python scripts/run_local_pilot.py --alpaca-env .env --license-note "Private research access through my Alpaca account; redistribution is not authorized." --samples 256 --epochs 2 --output outputs/YOUR_NEW_MARKET_PILOT
 ```
 
-Use `vmi_local.ipynb` for the GPU pilot and full study. The earlier capped CPU pilot established that the code paths execute with SPY/QQQ. Workstation performance and full-study results are pending.
+Use `vmi_local.ipynb` for the GPU pilot and full study. The earlier capped CPU pilot established that the code paths execute with SPY/QQQ. See the aggregate results for the completed workstation run.
 
 Checkpoint identities now include scientific settings, split content, scaler state, numeric feature hashes and rendered-view settings. Interrupted writes preserve prior committed checkpoints. Changed semantic configurations require a new run directory; do not patch old specifications or freezes. The optional bounded uint8 image cache changes storage only. Pilot sampling retains synchronous cross-asset pairs for the shuffled control.
 

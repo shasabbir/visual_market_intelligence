@@ -1,0 +1,89 @@
+\subsection{Primary ETF Comparisons}
+\begin{table}[t]
+\caption{2025 macro-F1. The first three columns show individual ETF runs by seed. The last two show means over seeds within each universe. Each run has 49,560 forecasts per universe.}\label{tab:locked}
+\centering\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Model & 17 & 42 & 2025 & ETFs & Stocks\\
+\midrule
+\directinput{sections/scores.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+VMI averaged 0.3967 macro-F1 on the 2025 ETFs (Table~\ref{tab:locked}). Its difference from the LSTM was $+0.00431$ (95\% interval $[-0.00335,0.01161]$). Against one-view concatenation the difference was $+0.00046$ ($[-0.00508,0.00659]$). Both intervals include losses and gains. Neither contrast reached the 5\% significance level after Holm adjustment. The 20-session sensitivity check gave the same interpretation (Fig.~\ref{fig:paired}). These comparisons cannot establish equivalence.
+
+\begin{figure}[t]
+\centering\includegraphics[width=.98\columnwidth]{figures/paired.pdf}
+\caption{Paired ETF macro-F1 differences. Points show the three-seed mean. Bars show marginal 95\% intervals from 2,000 paired bootstrap samples at each block length in sessions. The dashed line marks zero. We adjust the two tests within each block length.}\label{fig:paired}
+\end{figure}
+The comparison with concatenation depended on initialization. VMI scored lower at seeds 17 and 2025 and higher at seed 42. Across individual ETFs its seed mean differed from concatenation by $-0.0124$ on XLV and $+0.0082$ on XLF. Instrument-level scores weight the three classes within one ETF, so their average need not equal the pooled score in (\ref{eq:delta}).
+
+VMI's F1 was 0.3184 for down, 0.4901 for flat and 0.3816 for up. Relative to concatenation, the higher flat score offset lower scores on both directional classes. In the high-volatility stratum, macro-F1 fell to 0.3177 for VMI, 0.3170 for concatenation and 0.3334 for the LSTM. Table~\ref{tab:secondary} shows that the small pooled difference in macro-F1 did not extend consistently to probability quality. XGBoost had the highest descriptive ETF macro-F1 among the main models, as well as the lowest log loss. The validation rule had selected the LSTM, so we did not add a third primary test.
+
+\begin{table}[t]
+\caption{Secondary ETF measures averaged over seeds. MCC denotes Matthews correlation. NLL, Brier score and expected calibration error (ECE) favor smaller values.}\label{tab:secondary}
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Model & Accuracy & MCC & NLL & Brier & ECE\\
+\midrule
+LSTM & .3960 & .0933 & 1.0854 & .6577 & .0077\\
+One-view concat. & .4010 & .0998 & 1.0731 & .6504 & .0121\\
+XGBoost & .4156 & .1170 & 1.0637 & .6439 & .0068\\
+VMI & .4032 & .1019 & 1.0746 & .6512 & .0136\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{What Changed When We Disabled the Visual Contribution?}
+We used the saved logits for an exploratory extension of the development intervention. For each 2025 forecast we applied the original calibration temperature to both outputs of the same fitted head. We changed no parameters or decisions in the primary analysis. Table~\ref{tab:gate} shows that one seed accounted for 1,799 of 2,463 class changes. Of the 148,680 ETF decisions across seeds, enabling the gate corrected 818 errors, introduced 910 and moved 735 between two incorrect classes. The effect depends on the measure. Mean macro-F1 rose by 0.00034, accuracy fell by 0.00062 and log loss rose by 0.00026. This comparison isolates the effect of the visual mixture at inference. The numerical representation still reflects joint training.
+
+\begin{table}[t]
+\caption{Exploratory intervention on 2025 ETFs. Mean gate, class changes out of 49,560, and macro-F1 with the gate disabled and enabled. Differences use unrounded scores.}\label{tab:gate}
+\centering\footnotesize\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+Seed & Gate & Changes & Off & On & On $-$ off\\
+\midrule
+17 & .0817 & 1,799 & .39209 & .39368 & $+.00159$\\
+42 & .0168 & 202 & .40293 & .40262 & $-.00031$\\
+2025 & .0145 & 462 & .39404 & .39378 & $-.00026$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Reconstruction, Pairing and Style}
+\begin{table}[t]
+\caption{VMI controls averaged over seeds. ETF, restyled ETF and stock columns give macro-F1. Flip gives the percentage of ETF decisions that changed with style.}\label{tab:ablation}
+\centering\footnotesize\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Configuration & ETF & Restyled & Stock & Flip (\%)\\
+\midrule
+\directinput{sections/ablation_scores.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+Removing both fidelity inputs from the gate increased the mean visual weight from 0.0377 to 0.2704. Macro-F1 fell from 0.3967 to 0.3952 (Table~\ref{tab:ablation}). Removing only reconstruction error gave 0.3970. Removing only disagreement gave 0.3963. The results provide little evidence that both quantities are necessary for prediction.
+
+The decoder learned a measurable reconstruction task. Without the grounding loss, mean absolute error rose from 0.0967 to 0.1959 of the padded price span. The fraction of decoded candles violating price ordering rose from 0.66\% to 72.33\%. Yet disagreement fell from 0.0307 to 0.0008 and macro-F1 reached 0.3981. The two views could agree closely while both estimates were poor.
+
+Rotating charts changed every training pair. In the corresponding ETF test the reconstruction error was 0.1750 and the mean gate was 0.0183. Macro-F1 was 0.39663, close to 0.39669 with matched charts. The rotation retains common market movements at each issue time. It also changes the gate's input, so it tests the complete model under mismatching and cannot isolate a single visual feature.
+
+Under the alternate styles, VMI's reconstruction error rose to 0.1225 and disagreement to 0.0611. Its mean weight fell to 0.0290. Only 0.68\% of predictions changed class. The corresponding fractions were 0.22\% for one-view concatenation, 3.80\% for two-view concatenation and 60.85\% for the chart CNN. Removing the consistency loss increased the VMI flip rate to 5.94\% with little change in aggregate macro-F1. A similar overall score can thus conceal changes in which forecasts are right.
+
+\subsection{Announcement Sessions}
+After the main analysis we matched whole sessions to \href{https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm}{Federal Reserve policy statements} and \href{https://www.bls.gov/bls/news-release/cpi.htm}{Bureau of Labor Statistics consumer price index releases}. We used publication dates, excluding minutes and non-policy votes. The January 15 release preceded the first eligible forecast on January 22. No model received calendar indicators.
+
+On eight policy statement days (1,680 ETF forecasts per seed), macro-F1 was 0.3620 for VMI, 0.3473 for the LSTM and 0.3655 for concatenation. On ten price release days (2,100 forecasts) the corresponding scores were 0.4086, 0.3883 and 0.3909. On the other 220 days they were 0.3973, 0.3941 and 0.3975. These small groups mix different market conditions. The descriptive comparison neither isolates announcement effects nor distinguishes forecasts before and after an intraday release.
+
+\subsection{Transfer and Historical Backtest}
+All main models scored lower on the unseen stocks than on the ETFs except the majority rule. VMI averaged 0.3460 on stocks, near the LSTM (0.3457) and one-view concatenation (0.3463). XGBoost scored 0.3619. The stock evaluation used the same calendar year, temperatures and settings as the ETF evaluation.
+
+None of the 78 model--seed combinations eligible for policy selection met the 20\% coverage requirement at any candidate threshold. The majority rule had no trading policy. The frozen historical backtest therefore stayed in cash at all three assumed costs of one, five and ten basis points per side. No active return series exists from which to estimate trading performance. We kept the coverage requirement and thresholds unchanged.
+
+\subsection{Computation and Recovery}
+The 233 neural fits used 1,819 completed epochs, totaling 54.57 hours of training and validation on one RTX 4090. This excludes data preparation, downstream evaluation, interruptions and incomplete epochs. Mixed-precision scaling skipped 289 update attempts and completed 3,655,201 updates. Peak allocated tensor memory measured by PyTorch was 258.4 MiB. This excludes the device context and cached memory. Across seeds the median of the per-run median latencies was 8.03 ms for VMI, 4.19 ms for its one-view control, 3.25 ms for concatenation and 0.71 ms for the LSTM. The median of the per-run 95th percentiles was 8.13 ms for VMI.
+
+We restored checkpoints after kernel failures and workstation restarts. To avoid a native Windows failure during XGBoost preprocessing, we grouped 512 windows per scaling call for the 2023 replay and subsequent stages. A replay of 2022 reproduced all 51,210,240 scaled values and 150,030 class probabilities bit for bit. We verified the historical reports and recomputed all 162 standard and 132 alternate-style evaluations from saved forecasts.

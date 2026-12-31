@@ -7,21 +7,21 @@
 \usepackage{textcomp}
 \usepackage{url}
 \usepackage[hidelinks,bookmarks=false]{hyperref}
-\newcommand{\pending}{\textit{Pending experiment}}
 \newcommand{\R}{\mathbb{R}}
+\makeatletter\let\directinput\@@input\makeatother
 \begin{document}
 \vol{unassigned}
-\year{2026}
-\history{Research draft, 29 December 2026. Market evaluation pending.}
+\year{2027}
+\history{Research draft, January 1, 2027.}
 \doi{Unassigned}
 \title{Visual Market Intelligence: Price-Grounded Fusion for Intraday Market Prediction}
 \author{\uppercase{Author details pending}}
 \address[1]{Affiliation and contact details to be supplied by the authors.}
-\tfootnote{The pilot tests implementation and recovery. Author information and declarations remain provisional.}
+\tfootnote{Author information, funding and disclosures await author review.}
 \markboth{Visual Market Intelligence}{Visual Market Intelligence}
 \corresp{Corresponding author details pending.}
 \begin{abstract}
-A candlestick chart displays prices that a numerical forecasting model can already observe. Redrawing the same prices can nevertheless change an image model's prediction. We ask whether a forecaster should limit the influence of chart features when they fail to preserve the prices they depict. Visual Market Intelligence (VMI) predicts down, flat, or up movement over a one-hour holding period after a fifteen-minute delay. A numerical Transformer processes 64 completed bars. A shared visual encoder reads two renderings of the same window, and local cross-attention aligns visual features with numerical candle positions. Before fusion, a decoder estimates each historical open, high, low, and close from each image alone. Two quantities constrain the visual weight at inference. Reconstruction error measures departure from the observed prices, while disagreement measures how much the estimates change across chart styles. Two renderings can agree on an incorrect estimate, and even exact reconstruction need not predict the next return. The evaluation therefore compares VMI with numerical models given explicit candle geometry, a wider numerical model, and conventional fusion using both renderings. The protocol separates model selection, calibration, and policy choice in time and reserves 2025 for evaluation on ten exchange-traded funds and ten unseen stocks. The primary endpoint is the paired difference in F1 scores averaged across classes and then across seeds. The full evaluation is pending.
+A candlestick chart encodes prices that a numerical forecaster can already observe. Can a model use those prices to decide how much to trust the chart? We introduce Visual Market Intelligence (VMI), which classifies one-hour returns after a fifteen-minute delay. An image decoder reconstructs the historical open, high, low and close from two renderings of the same 64 bars. Reconstruction error and disagreement across renderings constrain the weight of visual features at each candle. We evaluated three training seeds on 49,560 forecasts for ten exchange-traded funds in 2025. Mean macro-F1 was 0.3967. The paired difference from a long short-term memory network was 0.0043 (95\% block-bootstrap interval $[-0.0034,0.0116]$). The difference from one-view concatenation was 0.0005 ($[-0.0051,0.0066]$). On ten unseen stocks, VMI scored 0.3460. Removing reconstruction supervision nearly doubled price error while leaving macro-F1 close to the full model's score. Changing chart styles altered 0.68\% of VMI decisions. In an exploratory comparison, disabling the visual contribution changed 1.66\%. The diagnostics exposed inaccurate reconstructions even when the two renderings agreed. The paired tests did not establish a predictive advantage over either selected comparator.
 \end{abstract}
 \begin{keywords}
 Candlestick charts, financial time series, intraday forecasting, multimodal learning, price reconstruction.
@@ -33,8 +33,9 @@ Candlestick charts, financial time series, intraday forecasting, multimodal lear
 \input{sections/task}
 \input{sections/methodology}
 \input{sections/verification}
-% \input{sections/experiments}
-% \input{sections/results}
+\input{sections/observations}
+\input{sections/locked}
+\input{sections/discussion}
 \bibliographystyle{IEEEtran}
 \bibliography{references}
 % \section*{Author biographies}

@@ -1,0 +1,25 @@
+\begin{tikzpicture}[vmi]
+\node[anchor=west,font=\sffamily\bfseries\footnotesize] at (0,38) {Comparator};
+\node[font=\sffamily\bfseries\footnotesize] at (51,38) {VMI minus comparator};
+\node[font=\sffamily\bfseries\footnotesize] at (85,38) {Holm $p$};
+\foreach \x/\label in {30/-.005,43/0,56/.005,69/.010}{
+  \draw[vmiInk!18] (\x,7)--(\x,35);
+  \node at (\x,4) {$\label$};}
+\draw[vmiInk,dashed] (43,7)--(43,35);
+\node[anchor=west] at (0,32) {LSTM, 5 d};
+\draw[vmiSea,line width=.8pt,|-|] (34.2898,32)--(73.1942,32);
+\fill[vmiSea] (54.2056,32) circle (1mm);
+\node at (85,32) {0.517};
+\node[anchor=west] at (0,17) {Concat., 5 d};
+\draw[vmiSea,line width=.8pt,|-|] (29.7812,17)--(60.1416,17);
+\fill[vmiSea] (44.2045,17) circle (1mm);
+\node at (85,17) {0.888};
+\node[anchor=west] at (0,26) {LSTM, 20 d};
+\draw[vmiRust,line width=.8pt,|-|] (39.8100,26)--(69.5967,26);
+\fill[vmiRust] (54.2056,26) circle (1mm);
+\node at (85,26) {0.285};
+\node[anchor=west] at (0,11) {Concat., 20 d};
+\draw[vmiRust,line width=.8pt,|-|] (31.7941,11)--(63.9526,11);
+\fill[vmiRust] (44.2045,11) circle (1mm);
+\node at (85,11) {0.881};
+\end{tikzpicture}

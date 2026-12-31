@@ -1,0 +1,54 @@
+[
+  {
+    "comparator": "lstm",
+    "delta": 0.004309840955613357,
+    "ci95": [
+      -0.0033500729707961144,
+      0.011613139207449615
+    ],
+    "p": 0.25837081459270367,
+    "block_days": 5,
+    "repetitions": 2000,
+    "unit": "calendar trading day; instruments jointly resampled",
+    "holm_p": 0.5167416291854073
+  },
+  {
+    "comparator": "concat",
+    "delta": 0.0004632850998539384,
+    "ci95": [
+      -0.005084161872745637,
+      0.006592923478234823
+    ],
+    "p": 0.8875562218890555,
+    "block_days": 5,
+    "repetitions": 2000,
+    "unit": "calendar trading day; instruments jointly resampled",
+    "holm_p": 0.8875562218890555
+  },
+  {
+    "comparator": "lstm",
+    "delta": 0.004309840955613357,
+    "ci95": [
+      -0.0012269406280665464,
+      0.010229496071218277
+    ],
+    "p": 0.1424287856071964,
+    "block_days": 20,
+    "repetitions": 2000,
+    "unit": "calendar trading day; instruments jointly resampled",
+    "holm_p": 0.2848575712143928
+  },
+  {
+    "comparator": "concat",
+    "delta": 0.0004632850998539384,
+    "ci95": [
+      -0.0043099641803489765,
+      0.008058708259369388
+    ],
+    "p": 0.88055972013993,
+    "block_days": 20,
+    "repetitions": 2000,
+    "unit": "calendar trading day; instruments jointly resampled",
+    "holm_p": 0.88055972013993
+  }
+]

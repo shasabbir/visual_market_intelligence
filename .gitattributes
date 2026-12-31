@@ -1,2 +1,5 @@
 # Preserve the byte identity of the separately verified XGBoost adapter.
 scripts/xgb_batches.py text eol=lf
+# These byte-level fingerprints were frozen on the Windows workstation.
+vmi/*.py text eol=crlf
+vmi_local.ipynb text eol=crlf

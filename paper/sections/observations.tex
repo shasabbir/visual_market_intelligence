@@ -1,0 +1,37 @@
+\section{Results}
+We first examine gate behavior during model selection and comparator performance in the historical folds. The two primary tests use only the 2025 ETF forecasts. All other comparisons are descriptive.
+\subsection{Development Diagnostics}
+In the January--April 2024 selection data, the mean visual weight was 0.0794. Switching off the gate changed 544 of 14,850 class decisions (3.66\%) and moved an average of 0.0152 probability mass between classes. Most windows (12,767) had a mean weight between 0.05 and 0.15. Only 109 reached 0.15. Those few examples give little information about what the model does when the gate is large.
+
+The learned gate raised macro-F1 from 0.3942 to 0.3980 relative to forcing the same head to use only numerical features. Log loss fell from 1.0791 to 1.0785, while the Brier score rose from 0.6511 to 0.6513. Removing the fidelity inputs and retraining gave 0.3989 macro-F1. Two-view concatenation gave 0.3990. Thus the visual branch changed decisions, but this intervention alone does not establish a benefit from estimating fidelity. These data also selected the models. The seed-17 selection scores of 0.4000 for the LSTM and 0.4032 for one-view concatenation fixed the two primary comparators for 2025.
+
+\subsection{Historical Checks}
+\begin{table}[t]
+\caption{Historical ETF macro-F1 at seed 17. Asterisks mark the numerical and fusion comparators selected before each test year.}\label{tab:past}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Model & 2022 & 2023 & 2024\\
+\midrule
+Numerical Transformer & .3550 & .3862 & .3906\\
+Wider Transformer & .3634* & .3521* & .3878*\\
+LSTM & .3573 & .3812 & .3916\\
+XGBoost & .3566 & .3865 & .3908\\
+Chart CNN & .3495 & .3517 & .2974\\
+Chart ViT & .3575 & .3476 & .3679\\
+One-view concatenation & .3563 & .3722 & .3833\\
+Two-view concatenation & .3509* & .3783* & .3856\\
+Cross-attention & .3586 & .3903 & .3833*\\
+Probability ensemble & .3596 & .3838 & .3876\\
+Friday et al.\ adaptation & .3637 & .3817 & .3897\\
+VMI & .3674 & .3886 & .3936\\
+\midrule
+Forecasts per model & 50,010 & 49,680 & 49,980\\
+\bottomrule
+\end{tabular}
+\end{table}
+VMI exceeded the two validation-selected comparators in each historical year (Table~\ref{tab:past}). The gap depended on comparator choice. In 2023 the selected wider Transformer scored 0.3521, whereas the standard numerical Transformer scored 0.3862, close to VMI's 0.3886. Unrestricted cross-attention scored 0.3903 that year. The flat class represented 21.6\% of 2022 forecasts and 39.3\% of 2024 forecasts. These are three single-seed checks with overlapping training histories. They provide context for the locked comparison and do not count as additional independent tests of the primary hypotheses.
+
+\subsection{Locked Samples}
+Before acquiring 2025 data, we verified the development freeze and recomputed the metrics from all 36 historical prediction files. The 2025 data contained 6,464 regular-session bars per instrument, with complete calendar coverage. Applying the history and intraday outcome requirements left 4,956 issue times across 238 sessions, or 49,560 predictions per model and seed in each universe. We matched every historical and final forecast to its scheduled issue time and verified the labels against the observed entry and exit prices. The flat class represented 35.9\% of ETF forecasts and 27.1\% of stock forecasts. The transfer test therefore changes both the instruments and the label distribution.

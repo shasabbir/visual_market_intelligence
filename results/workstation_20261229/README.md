@@ -1,6 +1,6 @@
 # Workstation verification, 29 December 2026
 
-**No market results.** The pilot preflight could not find the private project-root environment file. It stopped before a data request. No development freeze, historical test, 2025 data, performance estimates or trading backtest were produced on this PC.
+**Historical synthetic preflight.** The [later market study](../market_study/README.md) supersedes this status. The pilot preflight could not find the private project-root environment file. It stopped before a data request. No development freeze, historical test, 2025 data, performance estimates or trading backtest were produced in this preflight.
 
 [Notebook runs](notebook-runs.json) lists the settings, paths, identities, wall times and status of each invocation. The local originals include executed notebooks with outputs and snapshots of the active package. The first smoke output was copied into its timestamped notebook directory before the revised smoke run.
 

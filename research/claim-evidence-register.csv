@@ -1,9 +1,10 @@
 claim,state,evidence,required_test,remaining_action
-Price-grounded reliability-conditioned fusion is implemented,implemented,vmi/models.py; tests/test_scientific_logic.py,shape and gradient tests; decoder isolation,Real-data pilot and mechanism evaluation
-Local scientific smoke path passes,checked,results/workstation_20261229/notebook-runs.json and engineering.json,synthetic only; no market conclusion,Preserve separation from research evidence
-VMI improves macro-F1,proposed,none,three-seed paired comparisons against frozen strongest controls,Run local development and verified folds before explicitly authorized final
-Grounding regulates harmful visual influence,proposed,none,loss and gate-conditioning removals; grounding-prediction relationship,Run development and review the same-head intervention before locked evaluation
-VMI is stable under held-out rendering styles,proposed,none,two distinct unseen styles with frozen settings,Run final stress tests
-VMI transfers to unseen instruments,proposed,none,untouched 2025 stock evaluation without fitting,Run final transfer tests
-Trading utility survives explicit costs,proposed,none,delayed long-cash simulation with 1/5/10 bps per side,Run and preserve negative outcomes
-Publication novelty is established,unresolved,research/reference-ledger.csv,closest full-method competitor review,Expand literature and examine fidelity-conditioned financial fusion competitors
+Price-grounded fusion is implemented,verified,vmi/models.py and tests/test_scientific_logic.py,decoder isolation and gradient tests,Preserve frozen source identity
+Local execution and recovery,verified,results/market_study/execution.json and pilot.json,notebook replay and snapshot validation,Keep original local outputs
+VMI improves ETF macro-F1,unestablished,results/market_study/comparisons.json,paired session bootstrap against both selected comparators,Both intervals include zero at both block lengths
+The gate corrects harmful visual influence,unestablished,results/market_study/exploratory_gate.csv and diagnostics.csv,same-head intervention and component removals,Distinct effects on macro-F1 and accuracy need independent testing
+VMI predictions are insensitive to the two alternate styles,descriptive,results/market_study/style.csv and model_metrics.csv,paired palette substitution,0.68 percent ETF class flips cannot establish general invariance
+VMI generalizes to other instruments,limited,results/market_study/by_symbol.csv and model_metrics.csv,ten unseen stocks without fitting,Transfer score declined and relative advantage was unclear
+Trading utility survives explicit costs,untested due to abstention,results/market_study/decisions.csv and backtests.csv,frozen historical long-cash policy,No eligible threshold and no active returns
+Announcement-day differences,exploratory,results/market_study/calendar.csv and event_scores.csv,matched official publication dates,Small subgroups cannot establish causal effects
+Publication novelty is established,unresolved,research/reference-ledger.csv and literature_search_20261229.md,closest full-method competitor review,Keep provisional pending further review

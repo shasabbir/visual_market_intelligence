@@ -1,0 +1,512 @@
+{
+  "development": {
+    "train": {
+      "eligible_samples": 312870,
+      "class_counts": {
+        "2": 111291,
+        "0": 101466,
+        "1": 100113
+      },
+      "unique_origins": 31287,
+      "singleton_origins": 0,
+      "instruments": {
+        "DIA": 31287,
+        "IWM": 31287,
+        "QQQ": 31287,
+        "SPY": 31287,
+        "XLE": 31287,
+        "XLF": 31287,
+        "XLI": 31287,
+        "XLK": 31287,
+        "XLP": 31287,
+        "XLV": 31287
+      },
+      "first_issue": "2018-01-19T16:00:00+00:00",
+      "last_issue": "2023-12-29T19:30:00+00:00"
+    },
+    "validation": {
+      "eligible_samples": 14850,
+      "class_counts": {
+        "1": 5969,
+        "2": 4666,
+        "0": 4215
+      },
+      "unique_origins": 1485,
+      "singleton_origins": 0,
+      "instruments": {
+        "DIA": 1485,
+        "IWM": 1485,
+        "QQQ": 1485,
+        "SPY": 1485,
+        "XLE": 1485,
+        "XLF": 1485,
+        "XLI": 1485,
+        "XLK": 1485,
+        "XLP": 1485,
+        "XLV": 1485
+      },
+      "first_issue": "2024-01-19T16:00:00+00:00",
+      "last_issue": "2024-04-30T18:30:00+00:00"
+    },
+    "calibration": {
+      "eligible_samples": 15150,
+      "class_counts": {
+        "1": 5606,
+        "2": 4994,
+        "0": 4550
+      },
+      "unique_origins": 1515,
+      "singleton_origins": 0,
+      "instruments": {
+        "DIA": 1515,
+        "IWM": 1515,
+        "QQQ": 1515,
+        "SPY": 1515,
+        "XLE": 1515,
+        "XLF": 1515,
+        "XLI": 1515,
+        "XLK": 1515,
+        "XLP": 1515,
+        "XLV": 1515
+      },
+      "first_issue": "2024-05-17T15:00:00+00:00",
+      "last_issue": "2024-08-30T18:30:00+00:00"
+    },
+    "policy": {
+      "eligible_samples": 14820,
+      "class_counts": {
+        "1": 6031,
+        "2": 4469,
+        "0": 4320
+      },
+      "unique_origins": 1482,
+      "singleton_origins": 0,
+      "instruments": {
+        "DIA": 1482,
+        "IWM": 1482,
+        "QQQ": 1482,
+        "SPY": 1482,
+        "XLE": 1482,
+        "XLF": 1482,
+        "XLI": 1482,
+        "XLK": 1482,
+        "XLP": 1482,
+        "XLV": 1482
+      },
+      "first_issue": "2024-09-19T15:00:00+00:00",
+      "last_issue": "2024-12-31T19:30:00+00:00"
+    }
+  },
+  "historical": {
+    "2022": {
+      "train": {
+        "eligible_samples": 155220,
+        "class_counts": {
+          "2": 53980,
+          "1": 51133,
+          "0": 50107
+        },
+        "unique_origins": 15522,
+        "singleton_origins": 0,
+        "instruments": {
+          "DIA": 15522,
+          "IWM": 15522,
+          "QQQ": 15522,
+          "SPY": 15522,
+          "XLE": 15522,
+          "XLF": 15522,
+          "XLI": 15522,
+          "XLK": 15522,
+          "XLP": 15522,
+          "XLV": 15522
+        },
+        "first_issue": "2018-01-19T16:00:00+00:00",
+        "last_issue": "2020-12-31T19:30:00+00:00"
+      },
+      "validation": {
+        "eligible_samples": 14640,
+        "class_counts": {
+          "2": 5385,
+          "1": 4889,
+          "0": 4366
+        },
+        "unique_origins": 1464,
+        "singleton_origins": 0,
+        "instruments": {
+          "DIA": 1464,
+          "IWM": 1464,
+          "QQQ": 1464,
+          "SPY": 1464,
+          "XLE": 1464,
+          "XLF": 1464,
+          "XLI": 1464,
+          "XLK": 1464,
+          "XLP": 1464,
+          "XLV": 1464
+        },
+        "first_issue": "2021-01-21T16:00:00+00:00",
+        "last_issue": "2021-04-30T18:30:00+00:00"
+      },
+      "calibration": {
+        "eligible_samples": 15270,
+        "class_counts": {
+          "1": 6685,
+          "2": 4687,
+          "0": 3898
+        },
+        "unique_origins": 1527,
+        "singleton_origins": 0,
+        "instruments": {
+          "DIA": 1527,
+          "IWM": 1527,
+          "QQQ": 1527,
+          "SPY": 1527,
+          "XLE": 1527,
+          "XLF": 1527,
+          "XLI": 1527,
+          "XLK": 1527,
+          "XLP": 1527,
+          "XLV": 1527
+        },
+        "first_issue": "2021-05-19T15:00:00+00:00",
+        "last_issue": "2021-08-31T18:30:00+00:00"
+      },
+      "policy": {
+        "eligible_samples": 15150,
+        "class_counts": {
+          "1": 5484,
+          "2": 5148,
+          "0": 4518
+        },
+        "unique_origins": 1515,
+        "singleton_origins": 0,
+        "instruments": {
+          "DIA": 1515,
+          "IWM": 1515,
+          "QQQ": 1515,
+          "SPY": 1515,
+          "XLE": 1515,
+          "XLF": 1515,
+          "XLI": 1515,
+          "XLK": 1515,
+          "XLP": 1515,
+          "XLV": 1515
+        },
+        "first_issue": "2021-09-20T15:00:00+00:00",
+        "last_issue": "2021-12-31T19:30:00+00:00"
+      },
+      "test": {
+        "eligible_samples": 50010,
+        "class_counts": {
+          "2": 20069,
+          "0": 19116,
+          "1": 10825
+        },
+        "unique_origins": 5001,
+        "singleton_origins": 0,
+        "instruments": {
+          "DIA": 5001,
+          "IWM": 5001,
+          "QQQ": 5001,
+          "SPY": 5001,
+          "XLE": 5001,
+          "XLF": 5001,
+          "XLI": 5001,
+          "XLK": 5001,
+          "XLP": 5001,
+          "XLV": 5001
+        },
+        "first_issue": "2022-01-20T16:00:00+00:00",
+        "last_issue": "2022-12-30T19:30:00+00:00"
+      }
+    },
+    "2023": {
+      "train": {
+        "eligible_samples": 208020,
+        "class_counts": {
+          "2": 71873,
+          "1": 70816,
+          "0": 65331
+        },
+        "unique_origins": 20802,
+        "singleton_origins": 0,
+        "instruments": {
+          "DIA": 20802,
+          "IWM": 20802,
+          "QQQ": 20802,
+          "SPY": 20802,
+          "XLE": 20802,
+          "XLF": 20802,
+          "XLI": 20802,
+          "XLK": 20802,
+          "XLP": 20802,
+          "XLV": 20802
+        },
+        "first_issue": "2018-01-19T16:00:00+00:00",
+        "last_issue": "2021-12-31T19:30:00+00:00"
+      },
+      "validation": {
+        "eligible_samples": 14640,
+        "class_counts": {
+          "0": 5884,
+          "2": 5748,
+          "1": 3008
+        },
+        "unique_origins": 1464,
+        "singleton_origins": 0,
+        "instruments": {
+          "DIA": 1464,
+          "IWM": 1464,
+          "QQQ": 1464,
+          "SPY": 1464,
+          "XLE": 1464,
+          "XLF": 1464,
+          "XLI": 1464,
+          "XLK": 1464,
+          "XLP": 1464,
+          "XLV": 1464
+        },
+        "first_issue": "2022-01-20T16:00:00+00:00",
+        "last_issue": "2022-04-29T18:30:00+00:00"
+      },
+      "calibration": {
+        "eligible_samples": 15270,
+        "class_counts": {
+          "2": 6434,
+          "0": 5398,
+          "1": 3438
+        },
+        "unique_origins": 1527,
+        "singleton_origins": 0,
+        "instruments": {
+          "DIA": 1527,
+          "IWM": 1527,
+          "QQQ": 1527,
+          "SPY": 1527,
+          "XLE": 1527,
+          "XLF": 1527,
+          "XLI": 1527,
+          "XLK": 1527,
+          "XLP": 1527,
+          "XLV": 1527
+        },
+        "first_issue": "2022-05-18T15:00:00+00:00",
+        "last_issue": "2022-08-31T18:30:00+00:00"
+      },
+      "policy": {
+        "eligible_samples": 14940,
+        "class_counts": {
+          "2": 5744,
+          "0": 5649,
+          "1": 3547
+        },
+        "unique_origins": 1494,
+        "singleton_origins": 0,
+        "instruments": {
+          "DIA": 1494,
+          "IWM": 1494,
+          "QQQ": 1494,
+          "SPY": 1494,
+          "XLE": 1494,
+          "XLF": 1494,
+          "XLI": 1494,
+          "XLK": 1494,
+          "XLP": 1494,
+          "XLV": 1494
+        },
+        "first_issue": "2022-09-20T15:00:00+00:00",
+        "last_issue": "2022-12-30T19:30:00+00:00"
+      },
+      "test": {
+        "eligible_samples": 49680,
+        "class_counts": {
+          "2": 17356,
+          "1": 17100,
+          "0": 15224
+        },
+        "unique_origins": 4968,
+        "singleton_origins": 0,
+        "instruments": {
+          "DIA": 4968,
+          "IWM": 4968,
+          "QQQ": 4968,
+          "SPY": 4968,
+          "XLE": 4968,
+          "XLF": 4968,
+          "XLI": 4968,
+          "XLK": 4968,
+          "XLP": 4968,
+          "XLV": 4968
+        },
+        "first_issue": "2023-01-20T16:00:00+00:00",
+        "last_issue": "2023-12-29T19:30:00+00:00"
+      }
+    },
+    "2024": {
+      "train": {
+        "eligible_samples": 260610,
+        "class_counts": {
+          "2": 92922,
+          "0": 85357,
+          "1": 82331
+        },
+        "unique_origins": 26061,
+        "singleton_origins": 0,
+        "instruments": {
+          "DIA": 26061,
+          "IWM": 26061,
+          "QQQ": 26061,
+          "SPY": 26061,
+          "XLE": 26061,
+          "XLF": 26061,
+          "XLI": 26061,
+          "XLK": 26061,
+          "XLP": 26061,
+          "XLV": 26061
+        },
+        "first_issue": "2018-01-19T16:00:00+00:00",
+        "last_issue": "2022-12-30T19:30:00+00:00"
+      },
+      "validation": {
+        "eligible_samples": 14430,
+        "class_counts": {
+          "2": 5581,
+          "0": 4749,
+          "1": 4100
+        },
+        "unique_origins": 1443,
+        "singleton_origins": 0,
+        "instruments": {
+          "DIA": 1443,
+          "IWM": 1443,
+          "QQQ": 1443,
+          "SPY": 1443,
+          "XLE": 1443,
+          "XLF": 1443,
+          "XLI": 1443,
+          "XLK": 1443,
+          "XLP": 1443,
+          "XLV": 1443
+        },
+        "first_issue": "2023-01-20T16:00:00+00:00",
+        "last_issue": "2023-04-28T18:30:00+00:00"
+      },
+      "calibration": {
+        "eligible_samples": 15360,
+        "class_counts": {
+          "1": 5649,
+          "2": 5253,
+          "0": 4458
+        },
+        "unique_origins": 1536,
+        "singleton_origins": 0,
+        "instruments": {
+          "DIA": 1536,
+          "IWM": 1536,
+          "QQQ": 1536,
+          "SPY": 1536,
+          "XLE": 1536,
+          "XLF": 1536,
+          "XLI": 1536,
+          "XLK": 1536,
+          "XLP": 1536,
+          "XLV": 1536
+        },
+        "first_issue": "2023-05-17T15:00:00+00:00",
+        "last_issue": "2023-08-31T18:30:00+00:00"
+      },
+      "policy": {
+        "eligible_samples": 14730,
+        "class_counts": {
+          "1": 5344,
+          "2": 4891,
+          "0": 4495
+        },
+        "unique_origins": 1473,
+        "singleton_origins": 0,
+        "instruments": {
+          "DIA": 1473,
+          "IWM": 1473,
+          "QQQ": 1473,
+          "SPY": 1473,
+          "XLE": 1473,
+          "XLF": 1473,
+          "XLI": 1473,
+          "XLK": 1473,
+          "XLP": 1473,
+          "XLV": 1473
+        },
+        "first_issue": "2023-09-20T15:00:00+00:00",
+        "last_issue": "2023-12-29T19:30:00+00:00"
+      },
+      "test": {
+        "eligible_samples": 49980,
+        "class_counts": {
+          "1": 19630,
+          "2": 15864,
+          "0": 14486
+        },
+        "unique_origins": 4998,
+        "singleton_origins": 0,
+        "instruments": {
+          "DIA": 4998,
+          "IWM": 4998,
+          "QQQ": 4998,
+          "SPY": 4998,
+          "XLE": 4998,
+          "XLF": 4998,
+          "XLI": 4998,
+          "XLK": 4998,
+          "XLP": 4998,
+          "XLV": 4998
+        },
+        "first_issue": "2024-01-19T16:00:00+00:00",
+        "last_issue": "2024-12-31T19:30:00+00:00"
+      }
+    }
+  },
+  "final": {
+    "test": {
+      "n": 49560,
+      "sessions": 238,
+      "classes": {
+        "1": 17797,
+        "2": 16595,
+        "0": 15168
+      },
+      "instruments": {
+        "DIA": 4956,
+        "IWM": 4956,
+        "QQQ": 4956,
+        "SPY": 4956,
+        "XLE": 4956,
+        "XLF": 4956,
+        "XLI": 4956,
+        "XLK": 4956,
+        "XLP": 4956,
+        "XLV": 4956
+      }
+    },
+    "transfer": {
+      "n": 49560,
+      "sessions": 238,
+      "classes": {
+        "2": 18607,
+        "0": 17544,
+        "1": 13409
+      },
+      "instruments": {
+        "AAPL": 4956,
+        "AMZN": 4956,
+        "CAT": 4956,
+        "JNJ": 4956,
+        "JPM": 4956,
+        "KO": 4956,
+        "MSFT": 4956,
+        "PG": 4956,
+        "WMT": 4956,
+        "XOM": 4956
+      }
+    }
+  }
+}

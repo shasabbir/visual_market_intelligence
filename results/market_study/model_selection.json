@@ -1,0 +1,408 @@
+{
+  "development": {
+    "choices": {
+      "numeric_transformer": {
+        "learning_rate": 0.0001,
+        "dropout": 0.1,
+        "score": 0.39737467918156,
+        "path": "numeric_transformer/lr0.0001_drop0.1",
+        "temperature": 1.4931289078766827,
+        "threshold": null
+      },
+      "numeric_wide": {
+        "learning_rate": 0.0001,
+        "dropout": 0.2,
+        "score": 0.3987440874275556,
+        "path": "numeric_wide/lr0.0001_drop0.2",
+        "temperature": 1.9890652954700985,
+        "threshold": null
+      },
+      "lstm": {
+        "learning_rate": 0.0003,
+        "dropout": 0.1,
+        "score": 0.40003443382665,
+        "path": "lstm/lr0.0003_drop0.1",
+        "temperature": 2.0010923741355984,
+        "threshold": null
+      },
+      "chart_cnn": {
+        "learning_rate": 0.0003,
+        "dropout": 0.1,
+        "score": 0.3310640255378748,
+        "path": "chart_cnn/lr0.0003_drop0.1",
+        "temperature": 1.5599144732918617,
+        "threshold": null
+      },
+      "chart_vit": {
+        "learning_rate": 0.0003,
+        "dropout": 0.1,
+        "score": 0.3195578163000061,
+        "path": "chart_vit/lr0.0003_drop0.1",
+        "temperature": 1.1512822899018569,
+        "threshold": null
+      },
+      "concat": {
+        "learning_rate": 0.0003,
+        "dropout": 0.2,
+        "score": 0.40318412052620606,
+        "path": "concat/lr0.0003_drop0.2",
+        "temperature": 1.714877349764911,
+        "threshold": null
+      },
+      "concat_two_view": {
+        "learning_rate": 0.0001,
+        "dropout": 0.1,
+        "score": 0.3990472106258209,
+        "path": "concat_two_view/lr0.0001_drop0.1",
+        "temperature": 1.631382243481954,
+        "threshold": null
+      },
+      "cross_attention": {
+        "learning_rate": 0.0003,
+        "dropout": 0.1,
+        "score": 0.3988805152722614,
+        "path": "cross_attention/lr0.0003_drop0.1",
+        "temperature": 1.0013062141650626,
+        "threshold": null
+      },
+      "ieee_adaptation": {
+        "learning_rate": 0.0001,
+        "dropout": 0.2,
+        "score": 0.39817379109542755,
+        "path": "ieee_adaptation/lr0.0001_drop0.2",
+        "temperature": 2.147842014910121,
+        "threshold": null
+      },
+      "vmi": {
+        "learning_rate": 0.0003,
+        "dropout": 0.1,
+        "score": 0.3980037426226915,
+        "path": "vmi/lr0.0003_drop0.1",
+        "temperature": 1.7983719744594449,
+        "threshold": null
+      },
+      "xgboost": {
+        "learning_rate": 0.0001,
+        "dropout": 0.1,
+        "score": 0.3886890412365194,
+        "path": "xgboost",
+        "temperature": 1.3807591486488828,
+        "threshold": null
+      },
+      "ensemble": {
+        "score": 0.392763142997046,
+        "temperature": 0.9699514971431945,
+        "threshold": null
+      }
+    },
+    "comparators": [
+      "lstm",
+      "concat"
+    ]
+  },
+  "historical": {
+    "2022": {
+      "choices": {
+        "numeric_transformer": {
+          "learning_rate": 0.0001,
+          "dropout": 0.2,
+          "score": 0.42367221949273165,
+          "path": "numeric_transformer/lr0.0001_drop0.2",
+          "temperature": 1.1564389874871872,
+          "threshold": null
+        },
+        "numeric_wide": {
+          "learning_rate": 0.0003,
+          "dropout": 0.2,
+          "score": 0.4299536416650396,
+          "path": "numeric_wide/lr0.0003_drop0.2",
+          "temperature": 1.6153173340300362,
+          "threshold": null
+        },
+        "lstm": {
+          "learning_rate": 0.0001,
+          "dropout": 0.2,
+          "score": 0.4287045101450257,
+          "path": "lstm/lr0.0001_drop0.2",
+          "temperature": 0.9146444404731591,
+          "threshold": null
+        },
+        "chart_cnn": {
+          "learning_rate": 0.0001,
+          "dropout": 0.2,
+          "score": 0.35750035004551783,
+          "path": "chart_cnn/lr0.0001_drop0.2",
+          "temperature": 0.8245754296695095,
+          "threshold": null
+        },
+        "chart_vit": {
+          "learning_rate": 0.0001,
+          "dropout": 0.1,
+          "score": 0.3846937032670668,
+          "path": "chart_vit/lr0.0001_drop0.1",
+          "temperature": 0.951221617186466,
+          "threshold": null
+        },
+        "concat": {
+          "learning_rate": 0.0003,
+          "dropout": 0.1,
+          "score": 0.4193927405644886,
+          "path": "concat/lr0.0003_drop0.1",
+          "temperature": 1.4500139882718146,
+          "threshold": null
+        },
+        "concat_two_view": {
+          "learning_rate": 0.0003,
+          "dropout": 0.1,
+          "score": 0.4254231121849185,
+          "path": "concat_two_view/lr0.0003_drop0.1",
+          "temperature": 1.3176975350554725,
+          "threshold": null
+        },
+        "cross_attention": {
+          "learning_rate": 0.0003,
+          "dropout": 0.2,
+          "score": 0.42495124560033387,
+          "path": "cross_attention/lr0.0003_drop0.2",
+          "temperature": 1.0595956950799816,
+          "threshold": null
+        },
+        "ieee_adaptation": {
+          "learning_rate": 0.0001,
+          "dropout": 0.2,
+          "score": 0.41709618004928056,
+          "path": "ieee_adaptation/lr0.0001_drop0.2",
+          "temperature": 1.2988905628348244,
+          "threshold": null
+        },
+        "vmi": {
+          "learning_rate": 0.0003,
+          "dropout": 0.1,
+          "score": 0.4249378839725038,
+          "path": "vmi/lr0.0003_drop0.1",
+          "temperature": 1.1518298058141128,
+          "threshold": null
+        },
+        "xgboost": {
+          "learning_rate": 0.0001,
+          "dropout": 0.1,
+          "score": 0.41424878755896505,
+          "path": "xgboost",
+          "temperature": 0.9796660757492628,
+          "threshold": null
+        },
+        "ensemble": {
+          "score": 0.42321961985179796,
+          "temperature": 0.6480923801380803,
+          "threshold": null
+        }
+      },
+      "comparators": [
+        "numeric_wide",
+        "concat_two_view"
+      ]
+    },
+    "2023": {
+      "choices": {
+        "numeric_transformer": {
+          "learning_rate": 0.0001,
+          "dropout": 0.1,
+          "score": 0.3720816136669911,
+          "path": "numeric_transformer/lr0.0001_drop0.1",
+          "temperature": 1.5504062413644075,
+          "threshold": null
+        },
+        "numeric_wide": {
+          "learning_rate": 0.0001,
+          "dropout": 0.1,
+          "score": 0.38267412188994565,
+          "path": "numeric_wide/lr0.0001_drop0.1",
+          "temperature": 1.557569544201672,
+          "threshold": null
+        },
+        "lstm": {
+          "learning_rate": 0.0003,
+          "dropout": 0.2,
+          "score": 0.37246543791672054,
+          "path": "lstm/lr0.0003_drop0.2",
+          "temperature": 1.6539890920329006,
+          "threshold": null
+        },
+        "chart_cnn": {
+          "learning_rate": 0.0001,
+          "dropout": 0.1,
+          "score": 0.3577059213883415,
+          "path": "chart_cnn/lr0.0001_drop0.1",
+          "temperature": 17.171232202767442,
+          "threshold": null
+        },
+        "chart_vit": {
+          "learning_rate": 0.0001,
+          "dropout": 0.1,
+          "score": 0.34372831432515233,
+          "path": "chart_vit/lr0.0001_drop0.1",
+          "temperature": 20.085431403860582,
+          "threshold": null
+        },
+        "concat": {
+          "learning_rate": 0.0001,
+          "dropout": 0.2,
+          "score": 0.37798638287631187,
+          "path": "concat/lr0.0001_drop0.2",
+          "temperature": 1.7496548803367986,
+          "threshold": null
+        },
+        "concat_two_view": {
+          "learning_rate": 0.0003,
+          "dropout": 0.1,
+          "score": 0.38356078002565114,
+          "path": "concat_two_view/lr0.0003_drop0.1",
+          "temperature": 2.31720678792868,
+          "threshold": null
+        },
+        "cross_attention": {
+          "learning_rate": 0.0003,
+          "dropout": 0.2,
+          "score": 0.37254692588198196,
+          "path": "cross_attention/lr0.0003_drop0.2",
+          "temperature": 1.6870934576183998,
+          "threshold": null
+        },
+        "ieee_adaptation": {
+          "learning_rate": 0.0003,
+          "dropout": 0.2,
+          "score": 0.3715948106398699,
+          "path": "ieee_adaptation/lr0.0003_drop0.2",
+          "temperature": 1.8387844715274928,
+          "threshold": null
+        },
+        "vmi": {
+          "learning_rate": 0.0003,
+          "dropout": 0.1,
+          "score": 0.38285903295636553,
+          "path": "vmi/lr0.0003_drop0.1",
+          "temperature": 1.7793217751268557,
+          "threshold": null
+        },
+        "xgboost": {
+          "learning_rate": 0.0001,
+          "dropout": 0.1,
+          "score": 0.35567451934353517,
+          "path": "xgboost",
+          "temperature": 1.5953135766636852,
+          "threshold": null
+        },
+        "ensemble": {
+          "score": 0.37727088386290264,
+          "temperature": 1.0644700838955705,
+          "threshold": null
+        }
+      },
+      "comparators": [
+        "numeric_wide",
+        "concat_two_view"
+      ]
+    },
+    "2024": {
+      "choices": {
+        "numeric_transformer": {
+          "learning_rate": 0.0001,
+          "dropout": 0.1,
+          "score": 0.3789283815162337,
+          "path": "numeric_transformer/lr0.0001_drop0.1",
+          "temperature": 1.7275223594688254,
+          "threshold": null
+        },
+        "numeric_wide": {
+          "learning_rate": 0.0001,
+          "dropout": 0.2,
+          "score": 0.3850817718250506,
+          "path": "numeric_wide/lr0.0001_drop0.2",
+          "temperature": 2.533805806785277,
+          "threshold": null
+        },
+        "lstm": {
+          "learning_rate": 0.0003,
+          "dropout": 0.1,
+          "score": 0.3835844387146355,
+          "path": "lstm/lr0.0003_drop0.1",
+          "temperature": 1.458668736377759,
+          "threshold": null
+        },
+        "chart_cnn": {
+          "learning_rate": 0.0003,
+          "dropout": 0.1,
+          "score": 0.30815004742533975,
+          "path": "chart_cnn/lr0.0003_drop0.1",
+          "temperature": 1.8761686698101647,
+          "threshold": null
+        },
+        "chart_vit": {
+          "learning_rate": 0.0001,
+          "dropout": 0.2,
+          "score": 0.3720066086757343,
+          "path": "chart_vit/lr0.0001_drop0.2",
+          "temperature": 2.6381450505451403,
+          "threshold": null
+        },
+        "concat": {
+          "learning_rate": 0.0001,
+          "dropout": 0.1,
+          "score": 0.38521305275675594,
+          "path": "concat/lr0.0001_drop0.1",
+          "temperature": 1.537344962238431,
+          "threshold": null
+        },
+        "concat_two_view": {
+          "learning_rate": 0.0003,
+          "dropout": 0.1,
+          "score": 0.3858672669309419,
+          "path": "concat_two_view/lr0.0003_drop0.1",
+          "temperature": 1.7880905847105806,
+          "threshold": null
+        },
+        "cross_attention": {
+          "learning_rate": 0.0001,
+          "dropout": 0.1,
+          "score": 0.3860358788439577,
+          "path": "cross_attention/lr0.0001_drop0.1",
+          "temperature": 1.4270922937268744,
+          "threshold": null
+        },
+        "ieee_adaptation": {
+          "learning_rate": 0.0001,
+          "dropout": 0.1,
+          "score": 0.37792925307699005,
+          "path": "ieee_adaptation/lr0.0001_drop0.1",
+          "temperature": 1.9030275861283894,
+          "threshold": null
+        },
+        "vmi": {
+          "learning_rate": 0.0003,
+          "dropout": 0.1,
+          "score": 0.38813349381270285,
+          "path": "vmi/lr0.0003_drop0.1",
+          "temperature": 2.099087157339528,
+          "threshold": null
+        },
+        "xgboost": {
+          "learning_rate": 0.0001,
+          "dropout": 0.1,
+          "score": 0.37820144168532727,
+          "path": "xgboost",
+          "temperature": 1.4599479291700246,
+          "threshold": null
+        },
+        "ensemble": {
+          "score": 0.3820871181522598,
+          "temperature": 1.1235132157520362,
+          "threshold": null
+        }
+      },
+      "comparators": [
+        "numeric_wide",
+        "cross_attention"
+      ]
+    }
+  }
+}
